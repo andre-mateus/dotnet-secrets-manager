@@ -62,7 +62,7 @@ removing them from the repo. So **Move** is the main path and Copy the cautious 
 
 ### Other candidates
 - [x] Non-interactive commands for scripts and CI: `list`, `get`, `set`, `remove`, `init`, `path`.
-- [ ] More non-interactive commands: `export env`, `export azure --target linux|windows`, `import env`.
+- [x] More non-interactive commands: `export env`, `export azure --target linux|windows`, `import env`.
 - [ ] Template export: a `secrets.template.json` with the keys and blank values, safe to commit, so a teammate can
   see which secrets are needed. Plus a "which keys are missing" check against it.
 - [ ] Find orphaned secrets: list the ids in the user-secrets folder that no project uses any more, and delete

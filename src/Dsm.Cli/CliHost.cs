@@ -6,11 +6,12 @@ namespace Dsm.Cli;
 /// <summary>Builds the root command and runs it, so the exe and the tests share one entry point.</summary>
 public static class CliHost
 {
-    /// <summary>A root command that already has the script commands (list, get, set, ...). The exe adds its UI options to it.</summary>
+    /// <summary>A root command that already has the script commands (list, get, set, export, ...). The exe adds its UI options to it.</summary>
     public static RootCommand CreateRoot(string description, CommandContext ctx)
     {
         var root = new RootCommand(description);
         SecretsCommands.AddTo(root, ctx);
+        TransferCommands.AddTo(root, ctx);
         return root;
     }
 
