@@ -25,8 +25,9 @@ secrets one by one or as the raw `secrets.json`.
 
 ## Install
 
-Download the archive for your system from the [Releases](../../releases) page, extract it, and put `dsm` on your
-`PATH`. Each release has a `SHA256SUMS` file.
+Download the archive for your system from the [Releases](../../releases) page and extract it. It holds two files,
+`dsm` (`dsm.exe` on Windows) and a small native library (`libonigwrap`) that must stay in the same folder, so put
+that folder on your `PATH` rather than copying `dsm` alone. Each release has a `SHA256SUMS` file.
 
 | System | Archive |
 |---|---|
