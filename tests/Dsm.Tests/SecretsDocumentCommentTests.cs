@@ -6,7 +6,9 @@ namespace Dsm.Tests;
 
 public class SecretsDocumentCommentTests
 {
-    const string F = """
+    // Normalised to LF: git on Windows checks this file out with CRLF, and the expected strings below assume LF.
+    // (CRLF behaviour has its own test, Crlf_FileKeepsItsLineEndings.)
+    static readonly string F = """
         {
           // database section
           "Db": {
@@ -18,7 +20,7 @@ public class SecretsDocumentCommentTests
           // trailing file comment
           "Last": "x"
         }
-        """;
+        """.ReplaceLineEndings("\n");
 
     static readonly string[] Comments = ["// database section", "// the host", "/* port note */", "/* second */", "// trailing file comment"];
 
