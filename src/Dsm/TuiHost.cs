@@ -14,7 +14,8 @@ static class TuiHost
         if (!Directory.Exists(dir)) { Console.Error.WriteLine($"Directory not found: {dir}"); return 1; }
 
         // A broken settings.json never stops dsm: its problems become warnings on the status line.
-        var settings = SettingsFile.Load(SettingsFile.DefaultPath());
+        var settingsPath = SettingsFile.DefaultPath();
+        var settings = SettingsFile.Load(settingsPath);
         var registry = settings.Registry;
         var (themeName, settingsWarnings) = settings.Effective(themeFromCommandLine);
         if (!registry.Contains(themeName))
@@ -31,7 +32,7 @@ static class TuiHost
         app.Init();
         ThemeApplier.Apply(app, registry, themeName, settings.Background);
         Dialogs.UseCenteredButtons();
-        using var win = new MainWindow(app, projects, warnings, mask);
+        using var win = new MainWindow(app, projects, warnings, mask, new ThemeSettingsStore(settingsPath, settings, themeName));
         app.Run(win);
         return 0;
     }

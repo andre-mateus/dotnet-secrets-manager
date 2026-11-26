@@ -65,6 +65,7 @@ palette), `catppuccin` (Mocha or Latte, by your terminal's background), `mocha`,
 | `c` | Copy the selected key |
 | `I` / `X` | Import / export a `.env` file |
 | `A` | Export to Azure App Service |
+| `S` | Settings (the theme) |
 | `q` | Quit |
 
 In the raw editor: `F2` or `Ctrl+W` find, `F3` find next, `F4` or `Ctrl+R` replace all, and the usual
@@ -91,6 +92,10 @@ default.
   }
 }
 ```
+
+Press `S` in the UI to choose the theme from a list. The choice is saved to this file (its comments are kept; a file
+that is not valid JSON is never overwritten) and used the next time dsm starts. The `background` setting is only
+edited in the file.
 
 A theme has nine colours, each `#rrggbb`: `background`, `text`, `subtle`, `muted`, `field`, `accent`, `selection`,
 `hotkey` and `error`. Without `extends`, give all nine.

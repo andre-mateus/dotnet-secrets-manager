@@ -63,20 +63,26 @@ public sealed class Dialogs(IApplication app)
         return result;
     }
 
-    /// <summary>Pick one option from a list. Null = cancelled.</summary>
-    public int? Choose(string title, string[] options)
+    /// <summary>Pick one option from a list (it scrolls when it is long). Null = cancelled.</summary>
+    /// <param name="selected">The option that starts highlighted.</param>
+    /// <param name="note">Optional explanation shown under the list; may have several lines.</param>
+    public int? Choose(string title, string[] options, int selected = 0, string? note = null)
     {
         int? result = null;
+        var visibleRows = Math.Min(options.Length, 12);
+        var noteLines = note?.Split('\n').Length ?? 0;
+        Dim width = note is null ? 52 : Dim.Percent(80);
         // Explicit sizes: with Dim.Fill the list collapsed to zero rows inside the dialog (the button area takes several rows).
-        var dialog = new Dialog { Title = title, Width = 52, Height = options.Length + 9 };
-        var list = new ListView { X = 1, Y = 1, Width = Dim.Fill(1), Height = options.Length };
+        var dialog = new Dialog { Title = title, Width = width, Height = visibleRows + 9 + (noteLines > 0 ? noteLines + 1 : 0) };
+        var list = new ListView { X = 1, Y = 1, Width = Dim.Fill(1), Height = visibleRows };
         list.SetSource(new ObservableCollection<string>(options.Select(o => " " + o)));
-        list.SelectedItem = 0;
+        list.SelectedItem = Math.Clamp(selected, 0, options.Length - 1);
         var ok = new Button { Text = "OK", IsDefault = true };
         var cancel = new Button { Text = "Cancel" };
         ok.Accepting += (_, e) => { result = list.SelectedItem; app.RequestStop(); e.Handled = true; };
         cancel.Accepting += (_, e) => { app.RequestStop(); e.Handled = true; };
         dialog.Add(list);
+        if (note is not null) dialog.Add(new Label { X = 1, Y = visibleRows + 2, Height = noteLines, Text = note });
         dialog.AddButton(ok);
         dialog.AddButton(cancel);
         app.Run(dialog);

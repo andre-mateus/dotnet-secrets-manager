@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Dsm.Core;
+using Dsm.Themes;
 using Terminal.Gui.App;
 using Terminal.Gui.Drawing;
 using Terminal.Gui.Input;
@@ -12,10 +13,11 @@ namespace Dsm;
 
 public sealed class MainWindow : Window
 {
-    const string Hints = " n New │ + Item │ a Text │ e Edit │ d Delete │ r Mask │ J Raw │ / Filter │ c Copy key │ I/X .env │ A Azure │ q Quit";
+    const string Hints = " n New │ + Item │ a Text │ e Edit │ d Del │ r Mask │ J Raw │ / Filter │ c Copy │ I/X .env │ A Azure │ S Settings │ q Quit";
 
     readonly IApplication _app;
     readonly Dialogs _ui;
+    readonly ThemeSettingsStore _themes;
     readonly TypedBuilder _builder;
     readonly List<ProjectInfo> _projects;
     readonly FrameView _projectFrame = new() { Title = "Projects", X = 0, Y = 0, Width = 32, Height = Dim.Fill(2), BorderStyle = LineStyle.Rounded };
@@ -33,10 +35,11 @@ public sealed class MainWindow : Window
     string _filter = "";
     bool _mask;
 
-    public MainWindow(IApplication app, List<ProjectInfo> projects, List<string> warnings, bool mask)
+    public MainWindow(IApplication app, List<ProjectInfo> projects, List<string> warnings, bool mask, ThemeSettingsStore themes)
     {
         _app = app;
         _ui = new Dialogs(app);
+        _themes = themes;
         _builder = new TypedBuilder(_ui);
         _projects = projects;
         _mask = mask;
@@ -147,6 +150,7 @@ public sealed class MainWindow : Window
             case 'I': Import(); break;
             case 'X': Export(); break;
             case 'A': ExportAzure(); break;
+            case 'S': OpenSettings(); break;
             default: handled = false; break;
         }
         key.Handled = handled;
@@ -296,6 +300,35 @@ public sealed class MainWindow : Window
         if (string.IsNullOrWhiteSpace(path)) return;
         try { File.WriteAllText(path.Trim(), EnvFormat.Export(_secrets)); _status.Text = "Exported to " + path.Trim(); }
         catch (Exception e) { Error("Export failed", e.Message); }
+    }
+
+    // Settings: for now only the theme. The choice is saved to settings.json for the next start (the colours of a running
+    // UI are not swapped). The background setting is edited in the file, not here.
+    void OpenSettings()
+    {
+        var names = _themes.Names.ToArray();
+        var background = _themes.Background == BackgroundMode.Theme
+            ? "the theme's own colour (\"background\": \"theme\")"
+            : "your terminal's own (\"background\": \"terminal\")";
+        var note = $"Saved to {_themes.Path}\nIt takes effect the next time dsm starts.\nBackground: {background}. Change it in that file.";
+
+        var choice = _ui.Choose("Settings - theme", names, Math.Max(Array.IndexOf(names, _themes.ActiveTheme), 0), note);
+        if (choice is null) return;
+
+        var picked = names[choice.Value];
+        try
+        {
+            _themes.Save(picked);
+            _status.Text = $"Theme '{picked}' saved to {_themes.Path}. Restart dsm to use it.";
+        }
+        catch (InvalidDataException e)
+        {
+            Error("Settings not saved", $"{_themes.Path} is not valid JSON, so it was left alone:\n{e.Message}\nFix the file, then try again.");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Error("Settings not saved", e.Message);
+        }
     }
 
     void ExportAzure()
