@@ -43,6 +43,8 @@ ARM Windows build is published yet.
 
 ```
 dsm [folder] [--theme <name>] [--mask | --no-mask]
+dsm --help
+dsm --version
 ```
 
 `folder` defaults to the current directory. Themes: `catppuccin` (default, picks Mocha or Latte from your

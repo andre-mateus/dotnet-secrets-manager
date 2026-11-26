@@ -2,6 +2,10 @@
 using Dsm.Core;
 using Terminal.Gui.App;
 
+// Handled first, so they work wherever they appear on the command line.
+if (args.Any(a => a is "--help" or "-h")) { Console.WriteLine(Cli.Usage); return 0; }
+if (args.Any(a => a is "--version" or "-V")) { Console.WriteLine($"dsm {Cli.Version()}"); return 0; }
+
 var mask = true;
 var theme = Theme.Default;
 string? dir = null;
@@ -12,7 +16,7 @@ for (var i = 0; i < args.Length; i++)
     else if (a == "--mask") mask = true;
     else if (a == "--theme" && i + 1 < args.Length) theme = args[++i];
     else if (a.StartsWith("--theme=")) theme = a["--theme=".Length..];
-    else if (a.StartsWith("--")) { Console.Error.WriteLine($"Unknown option {a}. Options: --mask | --no-mask | --theme {string.Join("|", Theme.Names)}"); return 1; }
+    else if (a.StartsWith("--")) { Console.Error.WriteLine($"Unknown option {a}. Try: dsm --help"); return 1; }
     else dir ??= a;
 }
 if (!Theme.Names.Contains(theme)) { Console.Error.WriteLine($"Unknown theme '{theme}'. Use: {string.Join(" | ", Theme.Names)}"); return 1; }
