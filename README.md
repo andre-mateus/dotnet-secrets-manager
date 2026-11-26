@@ -80,6 +80,10 @@ dsm set    <key> <value|-> [--type text|number|bool|date|datetime] [--json <json
 dsm remove <key>              # alias: rm
 dsm init   [--id <id>] [--yes]
 dsm path
+
+dsm export env   [-o <file>] [--yes]
+dsm export azure --target linux|windows [--slot] [-o <file>] [--yes]
+dsm import env   <file|-> [--yes]
 ```
 
 - `-p` is a `.csproj` or a folder (default: the current folder). A folder with several projects needs `-p`.
@@ -93,6 +97,14 @@ dsm path
   not found, `2` wrong usage.
 - `set` and `init` change the project when it has no `UserSecretsId`: they ask first when run in a terminal, and
   need `--yes` otherwise.
+- `export` prints to stdout so it can be piped; `-o <file>` writes a file instead, readable by its owner only on
+  macOS and Linux (it holds secrets in plain text), and asks before overwriting (or needs `--yes`).
+  `export env` writes `KEY="value"` lines (`a:b` becomes `a__b`).
+- `export azure` produces the JSON for *Environment variables > Advanced edit*, with the same rules as the UI. Names
+  that are skipped or flagged are listed on stderr; it asks whether to continue in a terminal, and needs `--yes` when
+  there is none.
+- `import env` reads a `.env` file (or stdin with `-`); existing keys are overwritten, and nothing is saved if any
+  line cannot be applied.
 
 Secrets are read and written where `dotnet user-secrets` keeps them: `~/.microsoft/usersecrets/<id>/secrets.json`
 on macOS and Linux, `%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json` on Windows.

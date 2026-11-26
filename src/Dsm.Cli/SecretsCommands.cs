@@ -3,7 +3,6 @@ using System.CommandLine.Parsing;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Xml;
 using Dsm.Core;
 
 namespace Dsm.Cli;
@@ -17,8 +16,8 @@ public static class SecretsCommands
 {
     public static void AddTo(RootCommand root, CommandContext ctx)
     {
-        var project = new Option<string?>("--project", "-p") { Description = "A .csproj or a folder (default: the current folder)" };
-        var yes = new Option<bool>("--yes", "-y") { Description = "Answer questions with yes (needed when there is no terminal)" };
+        var project = CommandSupport.ProjectOption();
+        var yes = CommandSupport.YesOption();
         var key = new Argument<string>("key") { Description = "The secret key, e.g. Db:Password" };
 
         var values = new Option<bool>("--values") { Description = "Show the values too" };
@@ -51,37 +50,7 @@ public static class SecretsCommands
 
         foreach (var command in new[] { list, get, set, remove, init, path }) root.Subcommands.Add(command);
 
-        // Every body runs through Guard, which turns our two failure types into exit codes.
-        void Bind(Command command, Func<ParseResult, int> body) =>
-            command.SetAction(r => Guard(command.Name, ctx, () => body(r)));
-    }
-
-    static int Guard(string command, CommandContext ctx, Func<int> body)
-    {
-        try
-        {
-            return body();
-        }
-        catch (UsageException e)
-        {
-            ctx.Err.WriteLine($"dsm {command}: {e.Message}");
-            return 2;
-        }
-        catch (CommandFailed e)
-        {
-            ctx.Err.WriteLine($"dsm {command}: {e.Message}");
-            return 1;
-        }
-        catch (InvalidDataException e)
-        {
-            ctx.Err.WriteLine($"dsm {command}: cannot read secrets.json: {e.Message}");
-            return 1;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or XmlException)
-        {
-            ctx.Err.WriteLine($"dsm {command}: {e.Message}");
-            return 1;
-        }
+        void Bind(Command command, Func<ParseResult, int> body) => CommandSupport.Bind(command, ctx, body);
     }
 
     static int List(CommandContext ctx, string? projectOption, bool values, bool asJson)
