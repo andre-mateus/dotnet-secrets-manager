@@ -14,9 +14,11 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 - [x] `"background"` setting: `"terminal"` (default: plain areas follow the terminal's background, so tint, glass and
   transparency show through) or `"theme"` (paint the theme's own background). File only, not in the UI.
 - [x] Custom themes in the file: `"themes": { "mine": { "extends": "mocha", "colors": { "accent": "#89b4fa" } } }`.
-- [ ] Settings screen in the terminal UI (a key), for now only the theme. Saves to settings.json and keeps its comments.
-  The background setting stays file-only. **[?]** Applying the theme live needs a try in a real terminal; until then,
-  saving and asking for a restart is the safe version.
+- [x] Settings screen in the terminal UI (`S`), for now only the theme. Saves to settings.json and keeps its comments.
+  The background setting stays file-only. It saves and asks for a restart.
+- [ ] **[?]** Apply the chosen theme live, without a restart. Needs a try in a real terminal first: the colours of
+  a running UI have to be swapped and everything redrawn, and switching to or from the terminal theme changes the colour
+  mode of the driver.
 - [ ] More built-in themes as standalone themes: Dracula, Tokyo Night, Solarized (dark and light), Gruvbox, Nord,
   One Dark, Rose Pine. Each palette is nine colours of data. The exact values must be checked against each theme's
   official palette, and a contrast test guards readability.
