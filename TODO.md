@@ -19,9 +19,11 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 - [ ] **[?]** Apply the chosen theme live, without a restart. Needs a try in a real terminal first: the colours of
   a running UI have to be swapped and everything redrawn, and switching to or from the terminal theme changes the colour
   mode of the driver.
-- [ ] More built-in themes as standalone themes: Dracula, Tokyo Night, Solarized (dark and light), Gruvbox, Nord,
-  One Dark, Rose Pine. Each palette is nine colours of data. The exact values must be checked against each theme's
-  official palette, and a contrast test guards readability.
+- [x] More built-in themes as standalone themes, each from its official palette (17 palette themes now): Dracula,
+  Tokyo Night (night, storm, day), Solarized (dark, light), Gruvbox (dark, light), Nord, One Dark, Rose Pine (main,
+  moon, dawn), next to the four Catppuccin flavours. A contrast test guards the readability of every one.
+- [ ] More themes later, if wanted: Monokai, Material, Ayu, Everforest, Kanagawa, GitHub light/dark. Nord and One Dark
+  have no official light variant, so none was added.
 - [ ] Other settings that would fit later: start masked or not, default Azure target, default slot-setting answer.
 
 ## 2. appsettings.json to user-secrets migration
