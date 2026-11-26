@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Dsm.Core\Dsm.Core.csproj" />
+    <ProjectReference Include="..\..\src\Dsm.Cli\Dsm.Cli.csproj" />
   </ItemGroup>
 
 </Project>

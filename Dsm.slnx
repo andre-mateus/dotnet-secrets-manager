@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Dsm.Cli/Dsm.Cli.csproj" />
     <Project Path="src/Dsm.Core/Dsm.Core.csproj" />
     <Project Path="src/Dsm/Dsm.csproj" />
   </Folder>

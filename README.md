@@ -69,6 +69,31 @@ terminal's background), `mocha`, `macchiato`, `frappe`, `latte`, `terminal`, `cl
 In the raw editor: `F2` or `Ctrl+W` find, `F3` find next, `F4` or `Ctrl+R` replace all, and the usual
 `Ctrl+A/X/C/V/Z`.
 
+## Commands for scripts
+
+A command word first runs without the UI. The verbs and `-p/--project` follow `dotnet user-secrets`.
+
+```
+dsm list   [-p <project>] [--values] [--json]
+dsm get    <key>
+dsm set    <key> <value|-> [--type text|number|bool|date|datetime] [--json <json>] [--yes]
+dsm remove <key>              # alias: rm
+dsm init   [--id <id>] [--yes]
+dsm path
+```
+
+- `-p` is a `.csproj` or a folder (default: the current folder). A folder with several projects needs `-p`.
+- `list` shows keys only, as the UI does; add `--values` to see values. `--json` prints an array of keys, or an object
+  with `--values`.
+- `set` checks the value against the existing one (a number stays a number, an array of dates takes dates). For a new
+  key, `--type` picks the type and `--json '{"a":["x"]}'` creates an object or array.
+- Pass `-` as the value to read it from stdin, so it doesn't end up in your shell history or the process list:
+  `printf %s "$TOKEN" | dsm set Api:Token -`.
+- Edits keep comments and layout, like the UI. Data goes to stdout, messages to stderr. Exit codes: `0` ok, `1` failed or
+  not found, `2` wrong usage.
+- `set` and `init` change the project when it has no `UserSecretsId`: they ask first when run in a terminal, and
+  need `--yes` otherwise.
+
 Secrets are read and written where `dotnet user-secrets` keeps them: `~/.microsoft/usersecrets/<id>/secrets.json`
 on macOS and Linux, `%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json` on Windows.
 
@@ -81,6 +106,10 @@ dotnet test Dsm.slnx
 dotnet run --project src/Dsm -- <folder>
 dotnet publish src/Dsm -c Release     # native AOT
 ```
+
+Code layout: `src/Dsm.Core` is the logic (secrets files, projects, export formats) with no UI or CLI dependency,
+`src/Dsm.Cli` holds the script commands (built on `System.CommandLine`), and `src/Dsm` is the terminal UI
+(Terminal.Gui) and the entry point that ties them together.
 
 Native AOT needs a C/C++ toolchain for the OS you build on (clang and zlib on Linux, the Xcode command line tools
 on macOS, the Visual Studio C++ build tools on Windows), and can't be cross-compiled between operating systems.
