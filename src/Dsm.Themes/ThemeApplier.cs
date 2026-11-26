@@ -6,10 +6,11 @@ namespace Dsm.Themes;
 /// <summary>Applies a theme to a Terminal.Gui application. Call it after Init and before the first window is created.</summary>
 public static class ThemeApplier
 {
-    /// <param name="name">One of <see cref="ThemeCatalog.Names"/>.</param>
-    public static void Apply(IApplication app, string name)
+    /// <param name="name">A name from <paramref name="registry"/>.</param>
+    /// <param name="background">Whether plain areas follow the terminal's background or use the theme's. Ignored by the terminal and classic themes.</param>
+    public static void Apply(IApplication app, ThemeRegistry registry, string name, BackgroundMode background)
     {
-        var theme = ThemeCatalog.Resolve(name, () => TerminalIsDark(app));
+        var theme = registry.Resolve(name, () => TerminalIsDark(app));
         switch (theme.Kind)
         {
             case ThemeKind.Classic:
@@ -20,7 +21,7 @@ public static class ThemeApplier
                 Install(SchemeBuilder.Terminal());
                 return;
             default:
-                Install(SchemeBuilder.Build(theme.Definition!.Colors));
+                Install(SchemeBuilder.Build(theme.Definition!.Colors, background));
                 return;
         }
     }
