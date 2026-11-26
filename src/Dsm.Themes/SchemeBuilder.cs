@@ -9,28 +9,33 @@ public sealed record ThemeSchemes(Scheme Normal, Scheme Error);
 /// <summary>Turns theme colours into Terminal.Gui schemes. This is the only place that knows which colour goes in which role.</summary>
 public static class SchemeBuilder
 {
-    /// <summary>True-colour foregrounds from <paramref name="p"/> on the terminal's own background.</summary>
-    public static ThemeSchemes Build(ThemePalette p)
+    /// <summary>
+    /// True-colour foregrounds from <paramref name="p"/>. Plain areas are drawn on the terminal's own background (so a tint,
+    /// glass or transparency shows through), or, with <see cref="BackgroundMode.Theme"/>, on the palette's solid background.
+    /// </summary>
+    public static ThemeSchemes Build(ThemePalette p, BackgroundMode background = BackgroundMode.Terminal)
     {
+        Color? plainBackground = background == BackgroundMode.Theme ? Rgb(p.Background) : null;
+        Attr Plain(int fg) => new(Rgb(fg), plainBackground ?? Color.None);
+
         var normal = new Scheme
         {
-            // Plain areas use the terminal's own background (Color.None) so glass/tint/transparency shows through;
-            // the palette supplies the foreground colours. Selected rows and input fields keep solid colours for contrast.
-            Normal = OnTerminalBackground(p.Text),
-            HotNormal = OnTerminalBackground(p.Hotkey),
+            // Selected rows and input fields always keep solid colours, for contrast.
+            Normal = Plain(p.Text),
+            HotNormal = Plain(p.Hotkey),
             Focus = At(p.Background, p.Accent),
             HotFocus = AtUnderlined(p.Background, p.Accent),
-            Active = OnTerminalBackground(p.Accent),
-            HotActive = new Attr(Rgb(p.Hotkey), Color.None, TextStyle.Underline),
+            Active = Plain(p.Accent),
+            HotActive = new Attr(Rgb(p.Hotkey), plainBackground ?? Color.None, TextStyle.Underline),
             // Highlight = selection / hover. A clear accent, not a surface shade, so it stands out on any background.
             Highlight = At(p.Background, p.Selection),
             Editable = At(p.Text, p.Field),
-            ReadOnly = OnTerminalBackground(p.Subtle),
-            Disabled = OnTerminalBackground(p.Muted),
+            ReadOnly = Plain(p.Subtle),
+            Disabled = Plain(p.Muted),
         };
         var error = new Scheme(normal)
         {
-            Normal = OnTerminalBackground(p.Error),
+            Normal = Plain(p.Error),
             Focus = At(p.Background, p.Error),
             HotFocus = AtUnderlined(p.Background, p.Error),
         };
@@ -65,8 +70,6 @@ public static class SchemeBuilder
     static Color Rgb(int hex) => new((hex >> 16) & 0xff, (hex >> 8) & 0xff, hex & 0xff);
 
     static Attr At(int fg, int bg) => new(Rgb(fg), Rgb(bg));
-
-    static Attr OnTerminalBackground(int fg) => new(Rgb(fg), Color.None);
 
     static Attr AtUnderlined(int fg, int bg) => new(Rgb(fg), Rgb(bg), TextStyle.Underline);
 }

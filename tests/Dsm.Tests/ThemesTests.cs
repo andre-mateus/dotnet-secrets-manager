@@ -26,8 +26,8 @@ public class ThemesTests
     [Fact]
     public void Names_AndDefault_AreStable()
     {
-        Assert.Equal(["catppuccin", "mocha", "macchiato", "frappe", "latte", "terminal", "classic"], ThemeCatalog.Names);
-        Assert.Equal("catppuccin", ThemeCatalog.Default);
+        Assert.Equal(["terminal", "catppuccin", "mocha", "macchiato", "frappe", "latte", "classic"], ThemeCatalog.Names);
+        Assert.Equal("terminal", ThemeCatalog.Default); // follows the terminal's own theme unless told otherwise
         foreach (var name in ThemeCatalog.Names) Assert.NotNull(ThemeCatalog.Resolve(name, () => true));
     }
 
@@ -124,6 +124,34 @@ public class ThemesTests
         AssertAttr(s.Normal.Highlight, 0xeff1f5, 0x8839ef);
         AssertAttr(s.Normal.Editable, 0x4c4f69, 0xccd0da);
         AssertAttr(s.Error.Normal, 0xd20f39, null);
+    }
+
+    [Fact]
+    public void Build_FollowsTheTerminalBackground_ByDefault()
+    {
+        var s = SchemeBuilder.Build(ThemeCatalog.Mocha.Colors);
+        foreach (var plain in new Attr?[] { s.Normal.Normal, s.Normal.HotNormal, s.Normal.Active, s.Normal.HotActive, s.Normal.ReadOnly, s.Normal.Disabled, s.Error.Normal })
+            Assert.Equal(Color.None, plain!.Value.Background);
+    }
+
+    [Fact]
+    public void Build_ThemeBackground_PaintsPlainAreasSolid_AndLeavesTheForegroundsAlone()
+    {
+        var p = ThemeCatalog.Mocha.Colors;
+        var s = SchemeBuilder.Build(p, BackgroundMode.Theme);
+
+        AssertAttr(s.Normal.Normal, p.Text, p.Background);
+        AssertAttr(s.Normal.HotNormal, p.Hotkey, p.Background);
+        AssertAttr(s.Normal.Active, p.Accent, p.Background);
+        AssertAttr(s.Normal.HotActive, p.Hotkey, p.Background, underline: true);
+        AssertAttr(s.Normal.ReadOnly, p.Subtle, p.Background);
+        AssertAttr(s.Normal.Disabled, p.Muted, p.Background);
+        AssertAttr(s.Error.Normal, p.Error, p.Background);
+
+        // These were solid already and do not change.
+        AssertAttr(s.Normal.Focus, p.Background, p.Accent);
+        AssertAttr(s.Normal.Highlight, p.Background, p.Selection);
+        AssertAttr(s.Normal.Editable, p.Text, p.Field);
     }
 
     [Fact]

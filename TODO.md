@@ -6,18 +6,21 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 
 - [x] Themes are data in their own library (`Dsm.Themes`): a palette is nine named colours (accent, selection, hotkey,
   error, ...), so a new theme is a few lines. No change in how anything looks.
-- [ ] Settings file `settings.json` with the chosen theme (only the theme for now), and custom themes in it.
-  - Location: `$XDG_CONFIG_HOME/dsm/settings.json`, else `~/.config/dsm/settings.json` on macOS and Linux.
-    **[?]** On Windows use `%APPDATA%\dsm\settings.json` or also `~/.config/dsm`?
-  - Precedence: command-line flag, then config file, then the built-in default (`catppuccin`).
-  - A missing file is fine. A broken one prints a one-line warning and falls back to the defaults; it never crashes.
-  - Allow comments in it (the comment-aware JSON reader already exists in `Dsm.Core`).
-  - **[?]** How to change it: a key inside the TUI that switches theme live and saves it, a `dsm --save-theme <name>`
-    option, or just edit the file.
-  - Settings that would fit later: start masked or not, default Azure target, default slot-setting answer.
-- [ ] More themes. Candidates: Tokyo Night, Gruvbox, Nord, Dracula, Rose Pine, Solarized. A palette is a few lines of
-  data in `Theme.cs`.
-- [ ] **[?]** Custom palettes defined in the config file (hex colours).
+- [x] Settings file `settings.json`: `$XDG_CONFIG_HOME/dsm/settings.json`, else `~/.config/dsm/settings.json` on macOS and
+  Linux, `%APPDATA%\dsm\settings.json` on Windows (**[?]** the Windows location was my pick; say if you want
+  `~/.config/dsm` there too). Comments allowed. A broken file or value never stops dsm: it becomes a warning on the status
+  line and that part falls back to its default. Precedence: `--theme` flag, then the file, then the default.
+- [x] The default theme is `terminal`: the terminal's own palette, so the terminal's theme restyles the app.
+- [x] `"background"` setting: `"terminal"` (default: plain areas follow the terminal's background, so tint, glass and
+  transparency show through) or `"theme"` (paint the theme's own background). File only, not in the UI.
+- [x] Custom themes in the file: `"themes": { "mine": { "extends": "mocha", "colors": { "accent": "#89b4fa" } } }`.
+- [ ] Settings screen in the terminal UI (a key), for now only the theme. Saves to settings.json and keeps its comments.
+  The background setting stays file-only. **[?]** Applying the theme live needs a try in a real terminal; until then,
+  saving and asking for a restart is the safe version.
+- [ ] More built-in themes as standalone themes: Dracula, Tokyo Night, Solarized (dark and light), Gruvbox, Nord,
+  One Dark, Rose Pine. Each palette is nine colours of data. The exact values must be checked against each theme's
+  official palette, and a contrast test guards readability.
+- [ ] Other settings that would fit later: start masked or not, default Azure target, default slot-setting answer.
 
 ## 2. appsettings.json to user-secrets migration
 

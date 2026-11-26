@@ -18,6 +18,16 @@ public sealed record ThemePalette(int Background, int Text, int Subtle, int Mute
 /// <summary>A named palette. <paramref name="Dark"/> says whether it is meant for a dark terminal background.</summary>
 public sealed record ThemeDefinition(string Name, bool Dark, ThemePalette Colors);
 
+/// <summary>What plain areas are drawn on.</summary>
+public enum BackgroundMode
+{
+    /// <summary>The terminal's own background, so a tint, glass or transparency shows through. The default.</summary>
+    Terminal,
+
+    /// <summary>The theme's own background colour, painted solid. Has no effect on the terminal and classic themes.</summary>
+    Theme,
+}
+
 public enum ThemeKind
 {
     /// <summary>True-colour foregrounds from a <see cref="ThemeDefinition"/>.</summary>

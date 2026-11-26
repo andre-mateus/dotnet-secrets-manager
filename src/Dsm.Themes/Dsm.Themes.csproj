@@ -12,4 +12,8 @@
     <PackageReference Include="Terminal.Gui" Version="2.4.15" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Dsm.Core\Dsm.Core.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -20,8 +20,8 @@ secrets one by one or as the raw `secrets.json`.
   for Linux (`__` separators, 64-character names) or Windows (`:` separators), and asks before continuing if any
   name is skipped or flagged. The output is plain text.
 - **`.env` import and export**, value masking, key filter, copy key.
-- **Themes.** Catppuccin (Mocha, Macchiato, Frappe, Latte) on your terminal's own background, or your terminal's
-  own palette.
+- **Themes.** By default dsm uses your terminal's own colours, so your terminal's theme restyles it. Catppuccin
+  (Mocha, Macchiato, Frappe, Latte) and your own themes are available through `settings.json`.
 
 ## Install
 
@@ -47,8 +47,9 @@ dsm --help
 dsm --version
 ```
 
-`folder` defaults to the current directory. Themes: `catppuccin` (default, picks Mocha or Latte from your
-terminal's background), `mocha`, `macchiato`, `frappe`, `latte`, `terminal`, `classic`. Values start masked;
+`folder` defaults to the current directory. `--theme` picks the colours: `terminal` (the default: your terminal's own
+palette), `catppuccin` (Mocha or Latte, by your terminal's background), `mocha`, `macchiato`, `frappe`, `latte`,
+`classic`, or a theme you define in `settings.json`. The flag overrides the settings file. Values start masked;
 `--no-mask` starts them visible.
 
 | Key | Action |
@@ -68,6 +69,31 @@ terminal's background), `mocha`, `macchiato`, `frappe`, `latte`, `terminal`, `cl
 
 In the raw editor: `F2` or `Ctrl+W` find, `F3` find next, `F4` or `Ctrl+R` replace all, and the usual
 `Ctrl+A/X/C/V/Z`.
+
+## Settings
+
+An optional `settings.json`: `~/.config/dsm/settings.json` (or `$XDG_CONFIG_HOME/dsm/settings.json`) on macOS and
+Linux, `%APPDATA%\dsm\settings.json` on Windows. Comments and trailing commas are allowed. With no file you get the
+defaults, and a mistake in it never stops dsm: the problem is shown on the status line and that part falls back to its
+default.
+
+```jsonc
+{
+  "theme": "terminal",          // a built-in theme, or one defined below; --theme overrides it
+  "background": "terminal",     // "terminal": plain areas use your terminal's background (a tint, glass or transparency
+                                //   shows through). "theme": paint the theme's own background instead (no effect on the
+                                //   terminal and classic themes)
+  "themes": {                   // your own themes (optional)
+    "mine": {
+      "extends": "mocha",       // start from mocha, macchiato, frappe or latte...
+      "colors": { "accent": "#89b4fa", "selection": "#cba6f7" }   // ...and change only what you want
+    }
+  }
+}
+```
+
+A theme has nine colours, each `#rrggbb`: `background`, `text`, `subtle`, `muted`, `field`, `accent`, `selection`,
+`hotkey` and `error`. Without `extends`, give all nine.
 
 ## Commands for scripts
 

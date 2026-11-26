@@ -1,14 +1,15 @@
 namespace Dsm.Themes;
 
 /// <summary>
-/// The built-in themes: catppuccin (the default; picks Mocha or Latte from the terminal's background), the four Catppuccin
-/// flavours by name, terminal (the terminal's own palette) and classic (Terminal.Gui's look).
+/// The built-in themes: terminal (the default: the terminal's own palette, so the terminal's theme restyles the app),
+/// catppuccin (picks Mocha or Latte from the terminal's background), the four Catppuccin flavours by name, and
+/// classic (Terminal.Gui's look).
 /// </summary>
 public static class ThemeCatalog
 {
-    public const string Default = "catppuccin";
+    public const string Default = "terminal";
 
-    public static readonly string[] Names = ["catppuccin", "mocha", "macchiato", "frappe", "latte", "terminal", "classic"];
+    public static readonly string[] Names = ["terminal", "catppuccin", "mocha", "macchiato", "frappe", "latte", "classic"];
 
     // The nine colours the UI uses from each flavour (official Catppuccin hex values), in ThemePalette order:
     // background(base), text, subtle(subtext0), muted(overlay0), field(surface0), accent(blue), selection(mauve), hotkey(yellow), error(red).
@@ -23,6 +24,9 @@ public static class ThemeCatalog
 
     public static readonly ThemeDefinition Latte = new("latte", Dark: false,
         new(0xeff1f5, 0x4c4f69, 0x6c6f85, 0x9ca0b0, 0xccd0da, 0x1e66f5, 0x8839ef, 0xdf8e1d, 0xd20f39));
+
+    /// <summary>The palette themes a custom theme can extend.</summary>
+    public static readonly ThemeDefinition[] Flavours = [Mocha, Macchiato, Frappe, Latte];
 
     /// <param name="name">One of <see cref="Names"/>.</param>
     /// <param name="terminalIsDark">Asked only for "catppuccin", the one theme that depends on the terminal (it can take a moment).</param>
