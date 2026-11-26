@@ -4,9 +4,11 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 
 ## 1. Config file and more themes
 
-- [ ] Config file with the chosen theme (only the theme for now).
-  - Location: `$XDG_CONFIG_HOME/dsm/config.json`, else `~/.config/dsm/config.json` on macOS and Linux.
-    **[?]** On Windows use `%APPDATA%\dsm\config.json` or also `~/.config/dsm`?
+- [x] Themes are data in their own library (`Dsm.Themes`): a palette is nine named colours (accent, selection, hotkey,
+  error, ...), so a new theme is a few lines. No change in how anything looks.
+- [ ] Settings file `settings.json` with the chosen theme (only the theme for now), and custom themes in it.
+  - Location: `$XDG_CONFIG_HOME/dsm/settings.json`, else `~/.config/dsm/settings.json` on macOS and Linux.
+    **[?]** On Windows use `%APPDATA%\dsm\settings.json` or also `~/.config/dsm`?
   - Precedence: command-line flag, then config file, then the built-in default (`catppuccin`).
   - A missing file is fine. A broken one prints a one-line warning and falls back to the defaults; it never crashes.
   - Allow comments in it (the comment-aware JSON reader already exists in `Dsm.Core`).

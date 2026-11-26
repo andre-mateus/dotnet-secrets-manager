@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Keep this version in step with src/Dsm/Dsm.csproj. -->
+    <PackageReference Include="Terminal.Gui" Version="2.4.15" />
+  </ItemGroup>
+
+</Project>
