@@ -1,0 +1,69 @@
+# TODO
+
+Planned work and ideas. Tick items off as they ship. **[?]** means a decision is needed first.
+
+## 1. Config file and more themes
+
+- [ ] Config file with the chosen theme (only the theme for now).
+  - Location: `$XDG_CONFIG_HOME/dsm/config.json`, else `~/.config/dsm/config.json` on macOS and Linux.
+    **[?]** On Windows use `%APPDATA%\dsm\config.json` or also `~/.config/dsm`?
+  - Precedence: command-line flag, then config file, then the built-in default (`catppuccin`).
+  - A missing file is fine. A broken one prints a one-line warning and falls back to the defaults; it never crashes.
+  - Allow comments in it (the comment-aware JSON reader already exists in `Dsm.Core`).
+  - **[?]** How to change it: a key inside the TUI that switches theme live and saves it, a `dsm --save-theme <name>`
+    option, or just edit the file.
+  - Settings that would fit later: start masked or not, default Azure target, default slot-setting answer.
+- [ ] More themes. Candidates: Tokyo Night, Gruvbox, Nord, Dracula, Rose Pine, Solarized. A palette is a few lines of
+  data in `Theme.cs`.
+- [ ] **[?]** Custom palettes defined in the config file (hex colours).
+
+## 2. appsettings.json to user-secrets migration
+
+- [ ] Read `appsettings.json` and the environment files (`appsettings.Development.json`, `.Staging.json`,
+  `.Production.json`, ...) from the project folder.
+- [ ] A screen that lists the **top-level entries** (sections and values) of the chosen file, with checkboxes:
+  migrate everything, or only the ones you tick.
+- [ ] Keep the common defaults out of the way: do not pre-select things like `Logging` and `AllowedHosts`.
+  Pre-select entries that look like secrets (names containing password, secret, key, token, `ConnectionStrings`).
+- [ ] Preview before writing: what goes into secrets, and which keys already exist there (skip or overwrite, per key).
+- [ ] **[?]** Copy or move? Moving means removing the entries from `appsettings.json`. That file is usually in git,
+  so `git diff` is the safety net, but it should ask first. The comment-preserving editor can do the removal.
+- [ ] **[?]** Environments. User-secrets are one file, and ASP.NET Core only loads them in the Development
+  environment by default. So `appsettings.Production.json` is not equivalent to user-secrets. Options: only offer
+  the Development file for migration, and send Staging/Production entries to the Azure export (or Key Vault, below)
+  instead.
+- [ ] Tests: nested sections, arrays, comments in `appsettings.json`, keys that already exist, empty selection.
+
+## 3. Ideas that need your input
+
+### Azure Key Vault
+- [ ] **Key Vault references in the Azure export** (smallest step, no sign-in needed). Instead of values, the
+  Advanced edit JSON would hold `@Microsoft.KeyVault(VaultName=...;SecretName=...)`, so the real secrets never
+  leave the vault. Builds on the existing export.
+- [ ] **Import from a vault into user-secrets** and/or **push user-secrets to a vault.** Needs a sign-in
+  (`az login` through the `az` CLI, or the Azure SDK) and a name mapping: vault names allow only letters, digits and
+  `-`, and the .NET provider maps `--` to `:`.
+  **[?]** Which direction, which sign-in, and one fixed vault or a picker? Note the Azure SDK has had limited
+  native AOT support, so calling the REST API with a token from `az` may fit better.
+
+### Other candidates
+- [ ] Non-interactive commands for scripts and CI: `dsm list --json`, `dsm get <key>`, `dsm set <key> <value>`,
+  `dsm export azure --target linux`.
+- [ ] Template export: a `secrets.template.json` with the keys and blank values, safe to commit, so a teammate can
+  see which secrets are needed. Plus a "which keys are missing" check against it.
+- [ ] Find orphaned secrets: list the ids in the user-secrets folder that no project uses any more, and delete
+  the stale ones.
+- [ ] A secret generator in the typed builder (random password, GUID, base64 key of N bytes, e.g. a JWT signing key).
+- [ ] More export targets: Docker/compose env, Kubernetes Secret YAML, `gh secret set` for GitHub Actions,
+  a `dotnet user-secrets set` script.
+- [ ] Undo and history: keep a copy before each save so a change can be rolled back.
+- [ ] Set the same secret in several projects of a solution at once.
+
+## Release housekeeping
+
+- [ ] NuGet package: id, license, metadata, then a manual publish job. See the notes in the chat history: package id
+  `dotnet-secrets-manager` (command stays `dsm`) and MIT were the proposals, both undecided.
+- [ ] Smoke test in CI: start `dsm` in a pseudo-terminal on Linux and macOS, send `q`, check it exits cleanly.
+  Then drop `libonigwrap` from the archives if it is never needed (single file).
+- [ ] Build Linux on `ubuntu-22.04` (older glibc), and consider Alpine/musl, Intel macOS, and ARM builds.
+- [ ] Code signing for the macOS and Windows binaries.
