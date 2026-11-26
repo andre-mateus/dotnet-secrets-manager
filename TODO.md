@@ -61,6 +61,9 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 
 ## Release housekeeping
 
+- [ ] **Before the repo is ever made public:** review the whole git history and the tags, not just the current files.
+  Things removed from the tree can still be in old commits and in the generated "Source code" zips.
+
 - [ ] NuGet package: id, license, metadata, then a manual publish job. See the notes in the chat history: package id
   `dotnet-secrets-manager` (command stays `dsm`) and MIT were the proposals, both undecided.
 - [ ] Smoke test in CI: start `dsm` in a pseudo-terminal on Linux and macOS, send `q`, check it exits cleanly.
