@@ -25,6 +25,10 @@ public static class ProjectDiscovery
         return (projects, warnings);
     }
 
+    /// <summary>Describe one project file (its UserSecretsId may be null).</summary>
+    public static ProjectInfo FromProjectFile(string projectFile) =>
+        new(Path.GetFileNameWithoutExtension(projectFile), projectFile, ReadId(projectFile));
+
     static IEnumerable<string> ProjectPathsFromSolution(string sln)
     {
         var root = Path.GetDirectoryName(sln)!;

@@ -61,8 +61,8 @@ removing them from the repo. So **Move** is the main path and Copy the cautious 
   native AOT support, so calling the REST API with a token from `az` may fit better.
 
 ### Other candidates
-- [ ] Non-interactive commands for scripts and CI: `dsm list --json`, `dsm get <key>`, `dsm set <key> <value>`,
-  `dsm export azure --target linux`.
+- [x] Non-interactive commands for scripts and CI: `list`, `get`, `set`, `remove`, `init`, `path`.
+- [ ] More non-interactive commands: `export env`, `export azure --target linux|windows`, `import env`.
 - [ ] Template export: a `secrets.template.json` with the keys and blank values, safe to commit, so a teammate can
   see which secrets are needed. Plus a "which keys are missing" check against it.
 - [ ] Find orphaned secrets: list the ids in the user-secrets folder that no project uses any more, and delete

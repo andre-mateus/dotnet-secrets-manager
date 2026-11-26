@@ -12,10 +12,13 @@
     <PackageId>Dsm</PackageId>
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The version option prints the informational version; keep it a plain "0.1.0" without a +commit suffix. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Dsm.Core\Dsm.Core.csproj" />
+    <ProjectReference Include="..\Dsm.Cli\Dsm.Cli.csproj" />
   </ItemGroup>
 
   <ItemGroup>
