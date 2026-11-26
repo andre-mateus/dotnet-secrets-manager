@@ -82,6 +82,14 @@ public class ThemeSettingsTests
         Assert.False(ThemeSettings.Parse("""{"themes":{"day":{"extends":"latte"}}}""").CustomThemes["day"].Dark);
 
     [Fact]
+    public void CustomTheme_CanExtendAnyPaletteTheme_NotJustCatppuccin()
+    {
+        var s = ThemeSettings.Parse("""{"themes":{"mine":{"extends":"dracula","colors":{"accent":"#112233"}}}}""");
+        Assert.Empty(s.Warnings);
+        Assert.Equal(ThemeCatalog.Dracula.Colors with { Accent = 0x112233 }, s.CustomThemes["mine"].Colors);
+    }
+
+    [Fact]
     public void CustomTheme_WithAllNineColours_NeedsNoBase_AndTheHashIsOptional()
     {
         var s = ThemeSettings.Parse("{\"themes\":{\"full\":{\"colors\":" + AllNine.Replace("#000005", "000005") + "}}}");

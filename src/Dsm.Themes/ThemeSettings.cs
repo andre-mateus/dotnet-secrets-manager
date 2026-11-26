@@ -97,10 +97,10 @@ public sealed record ThemeSettings(
         if (definition["extends"] is { } extendsNode)
         {
             var baseName = AsString(extendsNode);
-            baseTheme = ThemeCatalog.Flavours.FirstOrDefault(f => f.Name == baseName);
+            baseTheme = ThemeCatalog.Palettes.FirstOrDefault(p => p.Name == baseName);
             if (baseTheme is null)
             {
-                warnings.Add($"{at}.extends: '{baseName}' is not one of {string.Join(", ", ThemeCatalog.Flavours.Select(f => f.Name))}; theme ignored");
+                warnings.Add($"{at}.extends: '{baseName}' is not a palette theme (one of {string.Join(", ", ThemeCatalog.Palettes.Select(p => p.Name))}); theme ignored");
                 return null;
             }
         }

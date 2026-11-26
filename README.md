@@ -20,8 +20,9 @@ secrets one by one or as the raw `secrets.json`.
   for Linux (`__` separators, 64-character names) or Windows (`:` separators), and asks before continuing if any
   name is skipped or flagged. The output is plain text.
 - **`.env` import and export**, value masking, key filter, copy key.
-- **Themes.** By default dsm uses your terminal's own colours, so your terminal's theme restyles it. Catppuccin
-  (Mocha, Macchiato, Frappe, Latte) and your own themes are available through `settings.json`.
+- **Themes.** By default dsm uses your terminal's own colours, so your terminal's theme restyles it. Built-in themes:
+  Catppuccin, Dracula, Tokyo Night, Solarized, Gruvbox, Nord, One Dark and Rose Pine (see [Themes](#themes)), and you
+  can define your own in `settings.json`.
 
 ## Install
 
@@ -47,10 +48,9 @@ dsm --help
 dsm --version
 ```
 
-`folder` defaults to the current directory. `--theme` picks the colours: `terminal` (the default: your terminal's own
-palette), `catppuccin` (Mocha or Latte, by your terminal's background), `mocha`, `macchiato`, `frappe`, `latte`,
-`classic`, or a theme you define in `settings.json`. The flag overrides the settings file. Values start masked;
-`--no-mask` starts them visible.
+`folder` defaults to the current directory. `--theme` picks the colours, one of the [themes](#themes) below or a theme
+you define in `settings.json`; the flag overrides the settings file. Values start masked; `--no-mask` starts them
+visible.
 
 | Key | Action |
 |---|---|
@@ -86,7 +86,7 @@ default.
                                 //   terminal and classic themes)
   "themes": {                   // your own themes (optional)
     "mine": {
-      "extends": "mocha",       // start from mocha, macchiato, frappe or latte...
+      "extends": "mocha",       // start from any palette theme in the list below...
       "colors": { "accent": "#89b4fa", "selection": "#cba6f7" }   // ...and change only what you want
     }
   }
@@ -99,6 +99,26 @@ edited in the file.
 
 A theme has nine colours, each `#rrggbb`: `background`, `text`, `subtle`, `muted`, `field`, `accent`, `selection`,
 `hotkey` and `error`. Without `extends`, give all nine.
+
+## Themes
+
+| Theme | What it is |
+|---|---|
+| `terminal` | **The default.** Your terminal's own 16 colours, so whatever theme your terminal uses restyles dsm. |
+| `catppuccin` | Catppuccin Mocha on a dark terminal and Latte on a light one (chosen from your terminal's background). |
+| `mocha`, `macchiato`, `frappe`, `latte` | The four Catppuccin flavours. |
+| `dracula` | Dracula |
+| `tokyo-night`, `tokyo-night-storm`, `tokyo-night-day` | Tokyo Night: night, storm, and the light day variant. |
+| `solarized-dark`, `solarized-light` | Solarized |
+| `gruvbox-dark`, `gruvbox-light` | Gruvbox (medium contrast) |
+| `nord` | Nord |
+| `one-dark` | One Dark |
+| `rose-pine`, `rose-pine-moon`, `rose-pine-dawn` | Rosé Pine: main, moon, and the light dawn variant. |
+| `classic` | Terminal.Gui's own look. |
+
+All but `terminal` and `classic` are true-colour palettes with the theme's official colours (they need a terminal with
+true-colour support). They draw on your terminal's own background by default; set `"background": "theme"` in
+`settings.json` to paint the theme's background instead.
 
 ## Commands for scripts
 

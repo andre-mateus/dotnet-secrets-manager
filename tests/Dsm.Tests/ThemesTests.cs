@@ -26,7 +26,12 @@ public class ThemesTests
     [Fact]
     public void Names_AndDefault_AreStable()
     {
-        Assert.Equal(["terminal", "catppuccin", "mocha", "macchiato", "frappe", "latte", "classic"], ThemeCatalog.Names);
+        Assert.Equal(
+        [
+            "terminal", "catppuccin", "mocha", "macchiato", "frappe", "latte", "dracula",
+            "tokyo-night", "tokyo-night-storm", "tokyo-night-day", "solarized-dark", "solarized-light",
+            "gruvbox-dark", "gruvbox-light", "nord", "one-dark", "rose-pine", "rose-pine-moon", "rose-pine-dawn", "classic",
+        ], ThemeCatalog.Names);
         Assert.Equal("terminal", ThemeCatalog.Default); // follows the terminal's own theme unless told otherwise
         foreach (var name in ThemeCatalog.Names) Assert.NotNull(ThemeCatalog.Resolve(name, () => true));
     }
@@ -38,7 +43,22 @@ public class ThemesTests
         { "macchiato", [0x24273a, 0xcad3f5, 0xa5adcb, 0x6e738d, 0x363a4f, 0x8aadf4, 0xc6a0f6, 0xeed49f, 0xed8796] },
         { "frappe", [0x303446, 0xc6d0f5, 0xa5adce, 0x737994, 0x414559, 0x8caaee, 0xca9ee6, 0xe5c890, 0xe78284] },
         { "latte", [0xeff1f5, 0x4c4f69, 0x6c6f85, 0x9ca0b0, 0xccd0da, 0x1e66f5, 0x8839ef, 0xdf8e1d, 0xd20f39] },
+        { "dracula", [0x282a36, 0xf8f8f2, 0x6272a4, 0x44475a, 0x343746, 0xbd93f9, 0xff79c6, 0xf1fa8c, 0xff5555] },
+        { "tokyo-night", [0x1a1b26, 0xc0caf5, 0xa9b1d6, 0x565f89, 0x292e42, 0x7aa2f7, 0xbb9af7, 0xe0af68, 0xf7768e] },
+        { "tokyo-night-storm", [0x24283b, 0xc0caf5, 0xa9b1d6, 0x565f89, 0x3b4261, 0x7aa2f7, 0xbb9af7, 0xe0af68, 0xf7768e] },
+        { "tokyo-night-day", [0xe1e2e7, 0x3760bf, 0x6172b0, 0x848cb5, 0xc4c8da, 0x2e7de9, 0x9854f1, 0x8c6c3e, 0xf52a65] },
+        { "solarized-dark", [0x002b36, 0x839496, 0x657b83, 0x586e75, 0x073642, 0x268bd2, 0xd33682, 0xb58900, 0xdc322f] },
+        { "solarized-light", [0xfdf6e3, 0x657b83, 0x839496, 0x93a1a1, 0xeee8d5, 0x268bd2, 0xd33682, 0xb58900, 0xdc322f] },
+        { "gruvbox-dark", [0x282828, 0xebdbb2, 0xa89984, 0x928374, 0x3c3836, 0x83a598, 0xd3869b, 0xfabd2f, 0xfb4934] },
+        { "gruvbox-light", [0xfbf1c7, 0x3c3836, 0x7c6f64, 0x928374, 0xebdbb2, 0x076678, 0x8f3f71, 0xb57614, 0x9d0006] },
+        { "nord", [0x2e3440, 0xd8dee9, 0x81a1c1, 0x4c566a, 0x3b4252, 0x88c0d0, 0xb48ead, 0xebcb8b, 0xbf616a] },
+        { "one-dark", [0x282c34, 0xabb2bf, 0x5c6370, 0x4b5263, 0x3e4452, 0x61afef, 0xc678dd, 0xe5c07b, 0xe06c75] },
+        { "rose-pine", [0x191724, 0xe0def4, 0x908caa, 0x6e6a86, 0x26233a, 0x9ccfd8, 0xc4a7e7, 0xf6c177, 0xeb6f92] },
+        { "rose-pine-moon", [0x232136, 0xe0def4, 0x908caa, 0x6e6a86, 0x393552, 0x9ccfd8, 0xc4a7e7, 0xf6c177, 0xeb6f92] },
+        { "rose-pine-dawn", [0xfaf4ed, 0x464261, 0x797593, 0x9893a5, 0xdfdad9, 0x286983, 0x907aa9, 0xea9d34, 0xb4637a] },
     };
+
+    public static TheoryData<string> PaletteNames => [.. ThemeCatalog.Palettes.Select(p => p.Name)];
 
     [Theory]
     [MemberData(nameof(Palettes))]
@@ -50,12 +70,21 @@ public class ThemesTests
     }
 
     [Fact]
-    public void Flavours_AreMarkedDarkOrLight()
+    public void Palettes_AreMarkedDarkOrLight()
     {
-        Assert.True(ThemeCatalog.Mocha.Dark);
-        Assert.True(ThemeCatalog.Macchiato.Dark);
-        Assert.True(ThemeCatalog.Frappe.Dark);
-        Assert.False(ThemeCatalog.Latte.Dark);
+        string[] light = ["latte", "tokyo-night-day", "solarized-light", "gruvbox-light", "rose-pine-dawn"];
+        foreach (var palette in ThemeCatalog.Palettes) Assert.Equal(!light.Contains(palette.Name), palette.Dark);
+    }
+
+    [Fact]
+    public void PaletteNames_AreUnique_AndNeverClashWithTheSpecialThemes()
+    {
+        var names = ThemeCatalog.Palettes.Select(p => p.Name).ToList();
+        Assert.Equal(names.Count, names.Distinct().Count());
+        Assert.DoesNotContain("terminal", names);
+        Assert.DoesNotContain("classic", names);
+        Assert.DoesNotContain("catppuccin", names);
+        Assert.Equal(ThemeCatalog.Names.Length, ThemeCatalog.Names.Distinct().Count());
     }
 
     [Fact]
@@ -66,11 +95,8 @@ public class ThemesTests
     }
 
     [Theory]
-    [InlineData("mocha")]
-    [InlineData("macchiato")]
-    [InlineData("frappe")]
-    [InlineData("latte")]
-    public void Resolve_ANamedFlavour_NeverAsksTheTerminal(string name)
+    [MemberData(nameof(PaletteNames))]
+    public void Resolve_ANamedPalette_NeverAsksTheTerminal(string name)
     {
         var theme = Resolve(name);
         Assert.Equal(ThemeKind.Palette, theme.Kind);
