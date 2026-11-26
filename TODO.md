@@ -19,6 +19,14 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 
 ## 2. appsettings.json to user-secrets migration
 
+Main use: migrating older repos, i.e. importing the values from committed config files into user-secrets and
+removing them from the repo. So **Move** is the main path and Copy the cautious one.
+
+- [ ] The Move confirmation must say that removing a value from the file does **not** remove it from git history:
+  older commits still contain it, so anything that was a real credential should be rotated.
+- [ ] Optional on Move: leave an empty placeholder (key with a blank value) so the shape of the configuration stays
+  documented for the next person.
+
 - [ ] Read `appsettings.json` and the environment files (`appsettings.Development.json`, `.Staging.json`,
   `.Production.json`, ...) from the project folder.
 - [ ] A screen that lists the **top-level entries** (sections and values) of the chosen file, with checkboxes:
@@ -30,10 +38,14 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
   appsettings file alone. Move also removes them from the appsettings file with the comment-preserving editor, after
   a confirmation that lists exactly what will be removed. The secrets are written and checked first, so a failed
   removal can never lose a value. A section left empty by a Move is removed, unless it still holds a comment.
-- [ ] **[?]** Environments. User-secrets are one file, and ASP.NET Core only loads them in the Development
-  environment by default. So `appsettings.Production.json` is not equivalent to user-secrets. Options: only offer
-  the Development file for migration, and send Staging/Production entries to the Azure export (or Key Vault, below)
-  instead.
+- [ ] Environments. User-secrets are one file, and ASP.NET Core only loads them in the Development environment by
+  default. So a Move from `appsettings.Production.json` would take values out of the real Production configuration
+  and nothing would put them back. For Staging/Production files: a warning dialog that asks to continue or cancel
+  (decided: warnings are asked, not just shown), and an offer to also produce the Azure export for the moved
+  entries so the values are not lost.
+  **[?]** Should Staging/Production entries also be written into the developer's user-secrets, or only go to the
+  Azure export (or Key Vault, below)? Putting production credentials in a developer's local secrets file is
+  questionable.
 - [ ] Tests: nested sections, arrays, comments in `appsettings.json`, keys that already exist, empty selection.
 
 ## 3. Ideas that need your input
