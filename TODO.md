@@ -26,8 +26,10 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 - [ ] Keep the common defaults out of the way: do not pre-select things like `Logging` and `AllowedHosts`.
   Pre-select entries that look like secrets (names containing password, secret, key, token, `ConnectionStrings`).
 - [ ] Preview before writing: what goes into secrets, and which keys already exist there (skip or overwrite, per key).
-- [ ] **[?]** Copy or move? Moving means removing the entries from `appsettings.json`. That file is usually in git,
-  so `git diff` is the safety net, but it should ask first. The comment-preserving editor can do the removal.
+- [ ] Two buttons, **Copy** and **Move** (decided). Copy adds the chosen entries to the secrets and leaves the
+  appsettings file alone. Move also removes them from the appsettings file with the comment-preserving editor, after
+  a confirmation that lists exactly what will be removed. The secrets are written and checked first, so a failed
+  removal can never lose a value. A section left empty by a Move is removed, unless it still holds a comment.
 - [ ] **[?]** Environments. User-secrets are one file, and ASP.NET Core only loads them in the Development
   environment by default. So `appsettings.Production.json` is not equivalent to user-secrets. Options: only offer
   the Development file for migration, and send Staging/Production entries to the Azure export (or Key Vault, below)
