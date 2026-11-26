@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dsm.Core/Dsm.Core.csproj" />
+    <Project Path="src/Dsm/Dsm.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dsm.Tests/Dsm.Tests.csproj" />
+  </Folder>
+</Solution>

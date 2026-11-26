@@ -1,0 +1,118 @@
+using System.Collections.ObjectModel;
+using Terminal.Gui.App;
+using Terminal.Gui.Input;
+using Terminal.Gui.ViewBase;
+using Terminal.Gui.Views;
+
+#pragma warning disable CS0618 // TextView obsolete; replacement (tui-cs/Editor) is a separate package, not worth it for one raw-JSON box
+
+namespace Dsm;
+
+/// <summary>Modal helpers shared by the main window and the typed builder.</summary>
+public sealed class Dialogs(IApplication app)
+{
+    const string EditorHints = " ^A select all  ^X cut  ^C copy  ^V paste  ^Z undo │ F2 find  F3 next  F4 replace";
+
+    string _lastFind = "";
+
+    /// <summary>Centre the buttons of every dialog created from now on (v2 defaults to the right edge). Call after Application.Init.</summary>
+    public static void UseCenteredButtons()
+    {
+        Dialog.DefaultButtonAlignment = Alignment.Center;
+        MessageBox.DefaultButtonAlignment = Alignment.Center;
+    }
+
+    public void Error(string title, string message) => MessageBox.ErrorQuery(app, title, message, "OK");
+
+    /// <summary>Show a message and let the user choose; true = the first (accept) button.</summary>
+    public bool Decide(string title, string message, string accept, string cancel) =>
+        MessageBox.Query(app, title, message, accept, cancel) == 0;
+
+    public bool Confirm(string title, string message) => MessageBox.Query(app, title, message, "Yes", "No") == 0;
+
+    /// <summary>Single-line input, or (multiline) a text editor with select/cut/copy/paste/undo plus find and replace. Null = cancelled.</summary>
+    public string? Prompt(string title, string label, string initial, bool multiline = false)
+    {
+        string? result = null;
+        var dialog = new Dialog { Title = title, Width = Dim.Percent(multiline ? 80 : 60), Height = multiline ? Dim.Percent(80) : 9 };
+        var lbl = new Label { X = 1, Y = 0, Text = label };
+        View input = multiline
+            ? new TextView { X = 1, Y = 1, Width = Dim.Fill(1), Height = Dim.Fill(3), Text = initial }
+            : new TextField { X = 1, Y = 1, Width = Dim.Fill(1), Text = initial };
+        var ok = new Button { Text = "OK", IsDefault = true };
+        var cancel = new Button { Text = "Cancel" };
+        ok.Accepting += (_, e) =>
+        {
+            result = input is TextView tv ? tv.Text : ((TextField)input).Text;
+            app.RequestStop();
+            e.Handled = true;
+        };
+        cancel.Accepting += (_, e) => { app.RequestStop(); e.Handled = true; };
+        dialog.Add(lbl, input);
+        if (input is TextView editor)
+        {
+            var hints = new Label { X = 1, Y = Pos.AnchorEnd(3), Width = Dim.Fill(1), Text = EditorHints };
+            var status = new Label { X = 1, Y = Pos.AnchorEnd(2), Width = Dim.Fill(1), Text = "" };
+            dialog.Add(hints, status);
+            editor.KeyDown += (_, k) => EditorKey(editor, status, k);
+        }
+        dialog.AddButton(ok);
+        dialog.AddButton(cancel);
+        app.Run(dialog);
+        dialog.Dispose();
+        return result;
+    }
+
+    /// <summary>Pick one option from a list. Null = cancelled.</summary>
+    public int? Choose(string title, string[] options)
+    {
+        int? result = null;
+        // Explicit sizes: with Dim.Fill the list collapsed to zero rows inside the dialog (the button area takes several rows).
+        var dialog = new Dialog { Title = title, Width = 52, Height = options.Length + 9 };
+        var list = new ListView { X = 1, Y = 1, Width = Dim.Fill(1), Height = options.Length };
+        list.SetSource(new ObservableCollection<string>(options.Select(o => " " + o)));
+        list.SelectedItem = 0;
+        var ok = new Button { Text = "OK", IsDefault = true };
+        var cancel = new Button { Text = "Cancel" };
+        ok.Accepting += (_, e) => { result = list.SelectedItem; app.RequestStop(); e.Handled = true; };
+        cancel.Accepting += (_, e) => { app.RequestStop(); e.Handled = true; };
+        dialog.Add(list);
+        dialog.AddButton(ok);
+        dialog.AddButton(cancel);
+        app.Run(dialog);
+        dialog.Dispose();
+        return result;
+    }
+
+    void EditorKey(TextView editor, Label status, Key k)
+    {
+        if (k == Key.F2 || k == Key.W.WithCtrl) { Find(editor, status); k.Handled = true; }
+        else if (k == Key.F3) { FindNext(editor, status); k.Handled = true; }
+        else if (k == Key.F4 || k == Key.R.WithCtrl) { Replace(editor, status); k.Handled = true; }
+    }
+
+    void Find(TextView editor, Label status)
+    {
+        var text = Prompt("Find", "Search for (case-insensitive):", _lastFind);
+        if (string.IsNullOrEmpty(text)) return;
+        _lastFind = text;
+        FindNext(editor, status);
+    }
+
+    void FindNext(TextView editor, Label status)
+    {
+        if (_lastFind.Length == 0) { Find(editor, status); return; }
+        var found = editor.FindNextText(_lastFind, out var wrapped, false, false, "", false);
+        status.Text = !found ? $" Not found: {_lastFind}" : wrapped ? " Search wrapped to the top" : "";
+    }
+
+    void Replace(TextView editor, Label status)
+    {
+        var find = Prompt("Replace", "Find (case-insensitive):", _lastFind);
+        if (string.IsNullOrEmpty(find)) return;
+        _lastFind = find;
+        var with = Prompt("Replace", $"Replace every '{find}' with:", "");
+        if (with is null) return;
+        status.Text = editor.ReplaceAllText(find, false, false, with) ? $" Replaced all '{find}'" : $" Not found: {find}";
+    }
+}
