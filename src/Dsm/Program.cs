@@ -1,6 +1,7 @@
 ﻿using System.CommandLine;
 using Dsm;
 using Dsm.Cli;
+using Dsm.Themes;
 
 var ctx = new CommandContext { Interactive = !Console.IsInputRedirected && !Console.IsErrorRedirected };
 var root = CliHost.CreateRoot(
@@ -11,8 +12,8 @@ var root = CliHost.CreateRoot(
 // With no command, dsm opens the UI. The folder is hidden from the generated help: it is described above, and otherwise
 // it would show up in every command's usage line ("dsm [<folder>] set ...").
 var folder = new Argument<string?>("folder") { Arity = ArgumentArity.ZeroOrOne, Hidden = true };
-var theme = new Option<string>("--theme") { Description = "Colours: " + string.Join(", ", Theme.Names), DefaultValueFactory = _ => Theme.Default };
-theme.AcceptOnlyFromAmong(Theme.Names);
+var theme = new Option<string>("--theme") { Description = "Colours: " + string.Join(", ", ThemeCatalog.Names), DefaultValueFactory = _ => ThemeCatalog.Default };
+theme.AcceptOnlyFromAmong(ThemeCatalog.Names);
 var noMask = new Option<bool>("--no-mask") { Description = "Start with the values visible" };
 var mask = new Option<bool>("--mask") { Description = "Start with the values hidden (the default; --no-mask wins)" };
 

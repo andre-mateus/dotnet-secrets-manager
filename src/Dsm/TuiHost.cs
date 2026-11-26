@@ -1,4 +1,5 @@
 using Dsm.Core;
+using Dsm.Themes;
 using Terminal.Gui.App;
 
 namespace Dsm;
@@ -16,7 +17,7 @@ static class TuiHost
 
         using var app = Application.Create();
         app.Init();
-        Theme.Apply(app, theme);
+        ThemeApplier.Apply(app, theme);
         Dialogs.UseCenteredButtons();
         using var win = new MainWindow(app, projects, warnings, mask);
         app.Run(win);

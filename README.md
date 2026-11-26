@@ -120,7 +120,8 @@ dotnet publish src/Dsm -c Release     # native AOT
 ```
 
 Code layout: `src/Dsm.Core` is the logic (secrets files, projects, export formats) with no UI or CLI dependency,
-`src/Dsm.Cli` holds the script commands (built on `System.CommandLine`), and `src/Dsm` is the terminal UI
+`src/Dsm.Cli` holds the script commands (built on `System.CommandLine`), `src/Dsm.Themes` holds the colour themes
+(palettes as plain data, and the code that turns them into Terminal.Gui colours), and `src/Dsm` is the terminal UI
 (Terminal.Gui) and the entry point that ties them together.
 
 Native AOT needs a C/C++ toolchain for the OS you build on (clang and zlib on Linux, the Xcode command line tools

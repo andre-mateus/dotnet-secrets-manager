@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Dsm.Core\Dsm.Core.csproj" />
     <ProjectReference Include="..\Dsm.Cli\Dsm.Cli.csproj" />
+    <ProjectReference Include="..\Dsm.Themes\Dsm.Themes.csproj" />
   </ItemGroup>
 
   <ItemGroup>
