@@ -1,10 +1,31 @@
 # dsm
 
+[![build](https://github.com/andre-mateus/dotnet-secrets-manager/actions/workflows/build.yml/badge.svg)](https://github.com/andre-mateus/dotnet-secrets-manager/actions/workflows/build.yml)
+![made with AI assistance](https://img.shields.io/badge/made%20with-AI%20assistance-8a2be2)
+![tested live](https://img.shields.io/badge/tested%20live-Windows%20x64%20%7C%20Windows%20Arm64%20%7C%20macOS%20Arm64-brightgreen)
+
 A terminal UI for managing .NET [user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets)
 across a whole solution. Run it in a folder with a `.sln`/`.slnx` (or a `.csproj`), pick a project, and edit its
 secrets one by one or as the raw `secrets.json`.
 
-> Early version, personal project. The core logic is unit tested; the interface is newer and has had less use.
+## Status and disclaimer
+
+> **Made with AI-assisted tools.** This tool was written with the help of an AI coding assistant (Claude Code, by
+> Anthropic), under its author's direction. It is an early, personal project that edits files holding secrets:
+> read what it does before trusting it with real ones, and keep a copy of anything you can't recreate.
+
+How much each platform has been checked:
+
+| Platform | Built and unit tested in CI | Run by hand |
+|---|---|---|
+| Windows x64 | yes | yes |
+| Windows Arm64 | yes | yes |
+| macOS Arm64 (Apple silicon) | yes | yes |
+| macOS Intel, Linux x64/Arm64 (glibc), Alpine x64/Arm64 | yes | **not yet** |
+
+Every push and pull request builds the native binary and runs the whole test suite on each of the eight platforms,
+so a binary only exists if the tests passed on that platform. "Run by hand" means the interface was used on a real
+machine; the unit tests cover the logic (files, formats, commands, themes) but not the terminal interface.
 
 ## Features
 
