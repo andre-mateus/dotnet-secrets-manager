@@ -47,7 +47,11 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 - [ ] No sign that a filter is active after `/` (the list just shrinks): show it in the pane title, e.g. `Secrets · Worker · filter: smtp`.
 - [ ] The hint bar is cut off in a narrow terminal (`A Azure`, `S Settings`, `q Quit` disappear below about 100 columns):
   wrap it onto two lines or show a short form.
-- [ ] The theme list has 20 rows and scrolls after 12, with no sign that there are more: add a "(20 themes)" or a scroll mark.
+- [ ] The theme list has 19 rows and scrolls after 12, with no sign that there are more: add a "(19 themes)" or a scroll mark.
+- [ ] **Agent support.** The script commands already work for AI agents (keys-only `list`, value-from-stdin `set`, exit
+  codes, no prompts without a terminal). Still missing: an `AGENTS.md` or skill that says which commands are safe to use
+  (never `get` / `--values`), and maybe an MCP server with a safe subset (list keys, set from stdin or an env var, export
+  the Azure JSON to a file) that never returns a secret value.
 - [ ] A long value is cut at the pane edge with no ellipsis; show `…`.
 - [ ] `.env` import of a key that is not there yet creates text (`"true"`, `"30"`) since a `.env` file has no types;
   offer to guess the type (number, true/false) or say so in the status line.
