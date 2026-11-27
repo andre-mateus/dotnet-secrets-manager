@@ -36,9 +36,18 @@ that folder on your `PATH` rather than copying `dsm` alone. Each release has a `
 | Linux x64 | `dsm-<version>-linux-x64.tar.gz` |
 | macOS Apple silicon | `dsm-<version>-osx-arm64.tar.gz` |
 
-The binaries are not code-signed. macOS may block a downloaded binary until you run
-`xattr -d com.apple.quarantine dsm`, and Windows SmartScreen may show a warning. No Intel Mac, ARM Linux or
+The binaries are not code-signed, and Windows SmartScreen may show a warning. No Intel Mac, ARM Linux or
 ARM Windows build is published yet.
+
+**macOS:** a binary downloaded with a browser is quarantined, and macOS refuses to run it ("dsm cannot be opened
+because the developer cannot be verified", or "killed"). After extracting, remove the quarantine flag from the whole
+folder, so the native library is cleared too:
+
+```
+xattr -dr com.apple.quarantine <folder you extracted to>
+```
+
+This is needed once per download. Downloading with `curl` or `gh release download` doesn't set the flag.
 
 ## Use
 
