@@ -56,7 +56,8 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 - [ ] The Azure JSON dialog shows `^S save`, which is meaningless there (nothing is saved): use its own hint line.
 - [ ] **Robustness:** `dsm` draws nothing in a terminal that ignores the window-size query (CSI 18 t), such as xterm.js
   without `windowOptions`. After a short wait it could fall back to the size the operating system reports.
-- [ ] Screenshots and GIFs of a real workflow for the README (the fake project is in `docs/demo`).
+- [x] Screenshots and GIFs of a real workflow for the README (the fake project and the scripts are in `docs/demo`).
+  Done on macOS Arm64 only; shots of the Windows build would be nice.
 
 ## 2. appsettings.json to user-secrets migration
 

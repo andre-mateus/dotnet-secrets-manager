@@ -24,6 +24,37 @@ secrets one by one or as the raw `secrets.json`.
   Catppuccin, Dracula, Tokyo Night, Solarized, Gruvbox, Nord, One Dark and Rose Pine (see [Themes](#themes)), and you
   can define your own in `settings.json`.
 
+## Screenshots
+
+All of these are the real app running on a made-up solution (`docs/demo`, with placeholder values only).
+
+![Browsing a solution, revealing values, editing one and adding another](docs/images/workflow-tour.gif)
+
+| | |
+|---|---|
+| ![Editing a number](docs/images/03-edit.png) | ![The raw secrets.json, comments kept](docs/images/04-raw-editor.png) |
+| Editing a value keeps its type (a number stays a number). | The raw editor shows the file as written, comments included. |
+| ![Azure App Service export](docs/images/05-azure-export.png) | ![Choosing a theme](docs/images/06-settings.png) |
+| The Azure export, ready to paste into *Advanced edit*. | The settings screen, with 20 built-in themes. |
+
+The raw editor, then the Azure export with its warnings (a name over Linux's 64 characters is skipped, a reserved
+`WEBSITE_` name is flagged and you decide):
+
+![Raw editor, then an Azure export with warnings](docs/images/workflow-raw-and-azure.gif)
+
+Themes follow your terminal's colours by default, or paint their own. A few of the built-in ones:
+
+![Cycling through eight themes](docs/images/themes.gif)
+
+| | | |
+|---|---|---|
+| ![Catppuccin Mocha](docs/images/theme-mocha.png) | ![Catppuccin Latte](docs/images/theme-latte.png) | ![Dracula](docs/images/theme-dracula.png) |
+| `mocha` | `latte` | `dracula` |
+| ![Tokyo Night](docs/images/theme-tokyo-night.png) | ![Solarized Light](docs/images/theme-solarized-light.png) | ![Gruvbox Dark](docs/images/theme-gruvbox-dark.png) |
+| `tokyo-night` | `solarized-light` | `gruvbox-dark` |
+| ![Nord](docs/images/theme-nord.png) | ![Rosé Pine Dawn](docs/images/theme-rose-pine-dawn.png) | |
+| `nord` | `rose-pine-dawn` | |
+
 ## Install
 
 Download the archive for your system from the [Releases](../../releases) page and extract it. It holds two files,
