@@ -39,10 +39,10 @@ public sealed class MainWindow : Window
     string _filter = "";
     bool _mask;
 
-    public MainWindow(IApplication app, List<ProjectInfo> projects, List<string> warnings, bool mask, ThemeSettingsStore themes)
+    public MainWindow(IApplication app, List<ProjectInfo> projects, List<string> warnings, bool mask, ThemeSettingsStore themes, SyntaxStyle syntax)
     {
         _app = app;
-        _ui = new Dialogs(app);
+        _ui = new Dialogs(app) { Syntax = syntax };
         _themes = themes;
         _builder = new TypedBuilder(_ui);
         _projects = projects;
@@ -237,7 +237,7 @@ public sealed class MainWindow : Window
         while (true)
         {
             // The preview is editable: the user can still tweak the JSON, and it must parse before anything is saved.
-            text = Prompt($"Preview of '{key}' - Ctrl+S saves", "Check the result (you can still edit it):", text, multiline: true);
+            text = Prompt($"Preview of '{key}' - Ctrl+S saves", "Check the result (you can still edit it):", text, multiline: true, json: true);
             if (text is null) return;
             try { node = JsonNode.Parse(text)!; break; }
             catch (Exception e) when (e is JsonException or ArgumentNullException) { Error("Invalid JSON - nothing saved", e.Message); }
@@ -280,7 +280,7 @@ public sealed class MainWindow : Window
     void EditRaw()
     {
         if (Current is null || !EnsureId()) return;
-        var text = Prompt("Raw secrets.json", "Edit JSON (Ctrl+S saves, Esc cancels):", _doc.ToJson(), multiline: true);
+        var text = Prompt("Raw secrets.json", "Edit JSON (Ctrl+S saves, Esc cancels):", _doc.ToJson(), multiline: true, json: true);
         if (text is null) return;
         try { _doc = SecretsDocument.Parse(text); }
         catch (InvalidDataException e) { Error("Invalid JSON - nothing saved", e.Message); return; }
@@ -377,10 +377,10 @@ public sealed class MainWindow : Window
         catch (Exception) { /* clipboard unavailable: the editor below still lets the user select and copy */ }
         _status.Text = copied ? $"Azure JSON for {result.Count} settings copied to the clipboard" : _status.Text;
         _ui.Prompt($"Azure Advanced edit JSON - {result.Count} settings{(copied ? " (copied)" : "")}",
-            "PLAIN-TEXT SECRETS. ^A then ^C to copy, then paste in Environment variables > Advanced edit:", result.Json, multiline: true);
+            "PLAIN-TEXT SECRETS. ^A then ^C to copy, then paste in Environment variables > Advanced edit:", result.Json, multiline: true, json: true);
     }
 
     void Error(string title, string message) => _ui.Error(title, message);
 
-    string? Prompt(string title, string label, string initial, bool multiline = false) => _ui.Prompt(title, label, initial, multiline);
+    string? Prompt(string title, string label, string initial, bool multiline = false, bool json = false) => _ui.Prompt(title, label, initial, multiline, json);
 }

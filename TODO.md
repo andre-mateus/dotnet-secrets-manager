@@ -31,10 +31,15 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 
 ## 1b. Raw JSON editor: highlighting and validation
 
-- [ ] **Syntax highlighting** in the raw editor (keys, strings, numbers, true/false/null, comments, punctuation),
-  coloured from the active theme's slots. Needs a try: Terminal.Gui's `TextView` can colour ranges, but the raw
-  editor has to stay fast on a large file and keep working with select, cut, paste and undo. `Jsonc.cs` already scans
-  the text into spans (comments included), so the scanner can feed the colouring.
+- [x] **Syntax highlighting** in the raw editor, the typed-value preview and the Azure JSON, in the active theme's colours
+  (names: accent, numbers: selection, true/false/null: hotkey, comments and punctuation: subtle). A colour under 2.5:1 on
+  the editor background is dropped to plain text. Built on `TextView`'s per-cell colour hook and a forgiving scanner
+  (`JsonLexer`); select, cut, undo and typing were checked in the real UI.
+- [ ] Highlighting: not yet tried on a very large file (colouring stops above 200,000 characters and rescans the whole text
+  after each edit; rescan only the changed lines if it ever feels slow), and the `terminal` theme's ANSI colours are
+  a convention, not checked against many terminal palettes.
+- [ ] Mark the invalid spot in the editor with the theme's error colour. The colouring scanner does not validate, so this
+  needs the parser's error position first (see "Pinpoint the error").
 - [x] **A validator so the file can't be broken by hand.** Saving invalid JSON is refused ("Invalid JSON - nothing
   saved"). Seen working in the real UI.
 - [ ] **Pinpoint the error.** Today the message is the raw .NET text with zero-based positions ("'o' is an invalid start

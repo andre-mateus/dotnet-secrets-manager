@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text;
+using Dsm.Themes;
 using Terminal.Gui.App;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
@@ -34,15 +35,23 @@ public sealed class Dialogs(IApplication app)
 
     public bool Confirm(string title, string message) => MessageBox.Query(app, title, message, "Yes", "No") == 0;
 
-    /// <summary>Single-line input, or (multiline) a text editor with select/cut/copy/paste/undo plus find and replace. Null = cancelled.</summary>
-    public string? Prompt(string title, string label, string initial, bool multiline = false)
+    /// <summary>The colours JSON text gets in the editors that show JSON; set from the active theme.</summary>
+    public SyntaxStyle Syntax { get; init; } = SyntaxStyle.Plain;
+
+    /// <summary>
+    /// Single-line input, or (multiline) a text editor with select/cut/copy/paste/undo plus find and replace. Null = cancelled.
+    /// </summary>
+    /// <param name="json">The multi-line text is JSON (with comments) and gets coloured; plain lists of items do not.</param>
+    public string? Prompt(string title, string label, string initial, bool multiline = false, bool json = false)
     {
         string? result = null;
         var dialog = new Dialog { Title = title, Width = Dim.Percent(multiline ? 80 : 60), Height = multiline ? Dim.Percent(80) : 9 };
         var lbl = new Label { X = 1, Y = 0, Text = label, HotKeySpecifier = NoHotKey };
-        View input = multiline
-            ? new TextView { X = 1, Y = 1, Width = Dim.Fill(1), Height = Dim.Fill(3), Text = initial }
-            : new TextField { X = 1, Y = 1, Width = Dim.Fill(1), Text = initial };
+        View input = !multiline
+            ? new TextField { X = 1, Y = 1, Width = Dim.Fill(1), Text = initial }
+            : json
+                ? new JsonTextView(Syntax) { X = 1, Y = 1, Width = Dim.Fill(1), Height = Dim.Fill(3), Text = initial }
+                : new TextView { X = 1, Y = 1, Width = Dim.Fill(1), Height = Dim.Fill(3), Text = initial };
         var ok = new Button { Text = "OK", IsDefault = true };
         var cancel = new Button { Text = "Cancel" };
         ok.Accepting += (_, e) =>

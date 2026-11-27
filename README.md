@@ -22,7 +22,8 @@ without hunting for `secrets.json` files or fighting `dotnet user-secrets set` o
   safely, nothing is written and you're told why.
 - 🧱 **Typed values.** Build objects and arrays step by step (text, number, true/false, date, date-time, object, array);
   every value is checked as you type it.
-- 📝 **A real raw editor.** Select, cut, copy, paste, undo, find and replace, showing the file exactly as it is on disk.
+- 📝 **A real raw editor.** Select, cut, copy, paste, undo, find and replace, showing the file exactly as it is on disk,
+  with **syntax highlighting in your theme's colours**.
 - ☁️ **Azure export in a few keystrokes.** Turns a project's secrets into the JSON for *App Service > Environment variables >
   Advanced edit*, for Linux or Windows, and checks the rules for you (64-character Linux names, reserved prefixes).
 - 📦 **`.env` import and export**, value masking, key filter.
@@ -55,6 +56,18 @@ All of these are the real app running on a made-up solution (see [`docs/demo`](d
 |---|---|
 | ![Editing a number](docs/images/03-edit.png) | ![The raw secrets.json, comments kept](docs/images/04-raw-editor.png) |
 | Edit a value and it keeps its type. | The raw editor shows the file as written, comments included. |
+
+**Colour-coded JSON**: the raw editor, the typed-value preview and the Azure export colour property names, numbers,
+`true`/`false`/`null` and comments with *your theme's* colours. If a theme's colour would be hard to read on its editor
+background, that kind of text just stays plain, so no theme can make the JSON unreadable (look at `true` in Latte, or the
+names in Tokyo Night Day).
+
+| | | |
+|---|---|---|
+| ![Raw editor in Latte](docs/images/raw-latte.png) | ![Raw editor in Dracula](docs/images/raw-dracula.png) | ![Raw editor in Tokyo Night Day](docs/images/raw-tokyo-night-day.png) |
+| `latte` | `dracula` | `tokyo-night-day` |
+| ![Raw editor in Solarized Light](docs/images/raw-solarized-light.png) | ![Raw editor in Gruvbox Dark](docs/images/raw-gruvbox-dark.png) | ![Raw editor in the terminal theme](docs/images/raw-terminal.png) |
+| `solarized-light` | `gruvbox-dark` | `terminal` (your terminal's own colours) |
 
 **Shipping to Azure**: a name over Linux's 64 characters is skipped, a reserved `WEBSITE_` name is flagged, and *you*
 decide what happens next.
