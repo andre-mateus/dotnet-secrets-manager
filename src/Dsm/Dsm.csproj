@@ -16,6 +16,12 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
+  <!-- The .NET 11 AOT targets pass -ld_classic to the linker on Xcode 15/16. On Intel it fails ("unaligned pointer(s) for
+       architecture x86_64" in libSystem.Net.Security.Native), so Intel uses Apple's default linker. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'osx-x64'">
+    <UseLdClassicXCodeLinker>false</UseLdClassicXCodeLinker>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Dsm.Core\Dsm.Core.csproj" />
     <ProjectReference Include="..\Dsm.Cli\Dsm.Cli.csproj" />
