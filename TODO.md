@@ -91,5 +91,10 @@ removing them from the repo. So **Move** is the main path and Copy the cautious 
   `dotnet-secrets-manager` (command stays `dsm`) and MIT were the proposals, both undecided.
 - [ ] Smoke test in CI: start `dsm` in a pseudo-terminal on Linux and macOS, send `q`, check it exits cleanly.
   Then drop `libonigwrap` from the archives if it is never needed (single file).
-- [ ] Build Linux on `ubuntu-22.04` (older glibc), and consider Alpine/musl, Intel macOS, and ARM builds.
+- [x] Builds for the platforms .NET 11 supports: Linux x64/Arm64 on `ubuntu-22.04` (glibc 2.35+), Alpine musl
+  x64/Arm64 (in the .NET Alpine SDK image), Windows x64/Arm64, macOS Arm64 and Intel.
+- [ ] RHEL 8 (glibc 2.28, supported by .NET 11) needs a build in an older-glibc container; the Ubuntu 22.04 build won't run there.
+- [ ] Not built: 32-bit Windows and Linux Arm32 (.NET 11 supports them, but Native AOT and the need for them are unverified).
+- [ ] Intel macOS runs on `macos-15-intel`, the last Intel runner image GitHub offers; check its end date and drop the
+  `osx-x64` build when it goes.
 - [ ] Code signing for the macOS and Windows binaries.

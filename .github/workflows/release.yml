@@ -11,22 +11,38 @@ permissions:
 
 jobs:
   build:
-    # Native AOT can't be cross-compiled between operating systems, so each OS builds its own binary.
+    # Native AOT can't be cross-compiled between operating systems or CPU types, so each target builds on its own kind of
+    # runner. The platforms are the ones .NET 11 supports: Windows x64/Arm64, macOS Arm64 (and Intel), Linux glibc and
+    # Alpine (musl) on x64/Arm64. Linux glibc builds on 22.04, the oldest Ubuntu .NET 11 lists, so the binary needs
+    # glibc 2.35 or newer. Alpine builds inside the .NET Alpine SDK image.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: ubuntu-22.04, rid: linux-x64 }
+          - { os: ubuntu-22.04-arm, rid: linux-arm64 }
+          - { os: ubuntu-latest, rid: linux-musl-x64, container: 'mcr.microsoft.com/dotnet/sdk:11.0-alpine' }
+          - { os: ubuntu-24.04-arm, rid: linux-musl-arm64, container: 'mcr.microsoft.com/dotnet/sdk:11.0-alpine' }
           - { os: windows-latest, rid: win-x64 }
+          - { os: windows-11-arm, rid: win-arm64 }
           - { os: macos-latest, rid: osx-arm64 }
+          - { os: macos-15-intel, rid: osx-x64 }
     runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
     defaults:
       run:
         shell: bash
     steps:
+      # The Alpine image has no bash yet (needed by the steps below), nor a C toolchain for native AOT.
+      - name: Native AOT prerequisites (Alpine)
+        if: matrix.container != ''
+        shell: sh
+        run: apk add --no-cache bash tar clang build-base zlib-dev
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
+        if: matrix.container == ''
         with:
           dotnet-version: 11.0.x
 
@@ -37,7 +53,7 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
       - name: Native AOT prerequisites (Linux)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.container == ''
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
 
       - name: Test
