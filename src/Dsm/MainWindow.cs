@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Dsm.Core;
@@ -20,11 +21,14 @@ public sealed class MainWindow : Window
     readonly ThemeSettingsStore _themes;
     readonly TypedBuilder _builder;
     readonly List<ProjectInfo> _projects;
-    readonly FrameView _projectFrame = new() { Title = "Projects", X = 0, Y = 0, Width = 32, Height = Dim.Fill(2), BorderStyle = LineStyle.Rounded };
-    readonly FrameView _secretFrame = new() { Title = "Secrets", X = 32, Y = 0, Width = Dim.Fill(), Height = Dim.Fill(2), BorderStyle = LineStyle.Rounded };
+    // '_' marks a hotkey in titles and labels; project names and file paths contain it ("My_App", "ql312_gj72g"), so switch that off.
+    static readonly Rune NoHotKey = new('￿');
+
+    readonly FrameView _projectFrame = new() { Title = "Projects", X = 0, Y = 0, Width = 32, Height = Dim.Fill(2), BorderStyle = LineStyle.Rounded, HotKeySpecifier = NoHotKey };
+    readonly FrameView _secretFrame = new() { Title = "Secrets", X = 32, Y = 0, Width = Dim.Fill(), Height = Dim.Fill(2), BorderStyle = LineStyle.Rounded, HotKeySpecifier = NoHotKey };
     readonly ListView _projectList = new() { X = 0, Y = 0, Width = Dim.Fill(), Height = Dim.Fill() };
     readonly ListView _secretList = new() { X = 0, Y = 0, Width = Dim.Fill(), Height = Dim.Fill() };
-    readonly Label _status = new() { X = 1, Y = Pos.AnchorEnd(2), Width = Dim.Fill() };
+    readonly Label _status = new() { X = 1, Y = Pos.AnchorEnd(2), Width = Dim.Fill(), HotKeySpecifier = NoHotKey };
     readonly Label _hints = new() { X = 0, Y = Pos.AnchorEnd(1), Width = Dim.Fill(), Text = Hints };
     readonly ObservableCollection<string> _projectRows = [];
     readonly ObservableCollection<string> _secretRows = [];
@@ -46,6 +50,7 @@ public sealed class MainWindow : Window
         Title = "dsm · .NET user-secrets";
         BorderStyle = LineStyle.Rounded;
 
+        _secretFrame.X = Pos.Right(_projectFrame); // the project pane grows to fit its longest row
         _projectFrame.Add(_projectList);
         _secretFrame.Add(_secretList);
         Add(_projectFrame, _secretFrame, _status, _hints);
@@ -86,6 +91,15 @@ public sealed class MainWindow : Window
         foreach (var p in _projects)
             _projectRows.Add(p.UserSecretsId is null ? $" ○ {p.Name}  (no secrets id)" : $" ● {p.Name}  ({CountFor(p)})");
         if (_projects.Count > 0) _projectList.SelectedItem = Math.Min(keep, _projects.Count - 1);
+        // Room for the longest row plus the frame (2) and a margin (2), but never less than before, and never more than 56 columns.
+        _projectFrame.Width = Math.Clamp(_projectRows.Select(r => r.Length).DefaultIfEmpty(0).Max() + 4, 32, 56);
+    }
+
+    /// <summary>Show the home folder as "~", so the status line stays short and the user name stays out of screenshots.</summary>
+    static string Tilde(string path)
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return home.Length > 1 && path.StartsWith(home, StringComparison.Ordinal) ? "~" + path[home.Length..] : path;
     }
 
     static int CountFor(ProjectInfo p)
@@ -107,7 +121,7 @@ public sealed class MainWindow : Window
             Redraw(resetSelection: true);
             return;
         }
-        try { _doc = SecretsDocument.Load(SecretsPath); _secrets = _doc.Flat(); _status.Text = SecretsPath; }
+        try { _doc = SecretsDocument.Load(SecretsPath); _secrets = _doc.Flat(); _status.Text = Tilde(SecretsPath); }
         catch (InvalidDataException e) { Error("Cannot read secrets.json", e.Message + "\nThe file was not modified."); }
         Redraw(resetSelection: true);
     }
@@ -223,7 +237,7 @@ public sealed class MainWindow : Window
         while (true)
         {
             // The preview is editable: the user can still tweak the JSON, and it must parse before anything is saved.
-            text = Prompt($"Preview of '{key}' - OK saves", "Check the result (you can still edit it):", text, multiline: true);
+            text = Prompt($"Preview of '{key}' - Ctrl+S saves", "Check the result (you can still edit it):", text, multiline: true);
             if (text is null) return;
             try { node = JsonNode.Parse(text)!; break; }
             catch (Exception e) when (e is JsonException or ArgumentNullException) { Error("Invalid JSON - nothing saved", e.Message); }
@@ -266,16 +280,21 @@ public sealed class MainWindow : Window
     void EditRaw()
     {
         if (Current is null || !EnsureId()) return;
-        var text = Prompt("Raw secrets.json", "Edit JSON (Ctrl+Enter / OK to save):", _doc.ToJson(), multiline: true);
+        var text = Prompt("Raw secrets.json", "Edit JSON (Ctrl+S saves, Esc cancels):", _doc.ToJson(), multiline: true);
         if (text is null) return;
         try { _doc = SecretsDocument.Parse(text); }
         catch (InvalidDataException e) { Error("Invalid JSON - nothing saved", e.Message); return; }
         Save();
     }
 
+    // DSM_NO_CLIPBOARD=1 keeps dsm away from the system clipboard entirely (the demo recordings use it so they can never
+    // replace what the person running them had copied).
+    static bool ClipboardAllowed => string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DSM_NO_CLIPBOARD"));
+
     void CopyKey()
     {
         if (SelectedKey is not { } key) return;
+        if (!ClipboardAllowed) { _status.Text = "Clipboard disabled (DSM_NO_CLIPBOARD is set)"; return; }
         try { _app.Clipboard?.SetClipboardData(key); _status.Text = $"Copied key '{key}'"; }
         catch (Exception e) { _status.Text = "Clipboard unavailable: " + e.Message; }
     }
@@ -298,7 +317,9 @@ public sealed class MainWindow : Window
         if (SecretsPath is null) return;
         var path = Prompt("Export .env", "Write to file (plaintext!):", ".env");
         if (string.IsNullOrWhiteSpace(path)) return;
-        try { File.WriteAllText(path.Trim(), EnvFormat.Export(_secrets)); _status.Text = "Exported to " + path.Trim(); }
+        var full = Path.GetFullPath(path.Trim());
+        if (File.Exists(full) && !_ui.Confirm("Overwrite file?", $"{full} already exists. Replace it?")) return;
+        try { PrivateFile.WriteAllText(full, EnvFormat.Export(_secrets)); _status.Text = "Exported to " + full + (OperatingSystem.IsWindows() ? "" : " (readable by you only)"); }
         catch (Exception e) { Error("Export failed", e.Message); }
     }
 
@@ -310,7 +331,7 @@ public sealed class MainWindow : Window
         var background = _themes.Background == BackgroundMode.Theme
             ? "the theme's own colour (\"background\": \"theme\")"
             : "your terminal's own (\"background\": \"terminal\")";
-        var note = $"Saved to {_themes.Path}\nIt takes effect the next time dsm starts.\nBackground: {background}. Change it in that file.";
+        var note = $"Your choice is saved in {Tilde(_themes.Path)}\nand takes effect the next time dsm starts.\nBackground: {background}. Change it in that file.";
 
         var choice = _ui.Choose("Settings - theme", names, Math.Max(Array.IndexOf(names, _themes.ActiveTheme), 0), note);
         if (choice is null) return;
@@ -319,7 +340,7 @@ public sealed class MainWindow : Window
         try
         {
             _themes.Save(picked);
-            _status.Text = $"Theme '{picked}' saved to {_themes.Path}. Restart dsm to use it.";
+            _status.Text = $"Theme '{picked}' saved to {Tilde(_themes.Path)}. Restart dsm to use it.";
         }
         catch (InvalidDataException e)
         {
@@ -352,7 +373,7 @@ public sealed class MainWindow : Window
         }
 
         var copied = false;
-        try { if (_app.Clipboard is { } clipboard) { clipboard.SetClipboardData(result.Json); copied = true; } }
+        try { if (ClipboardAllowed && _app.Clipboard is { } clipboard) { clipboard.SetClipboardData(result.Json); copied = true; } }
         catch (Exception) { /* clipboard unavailable: the editor below still lets the user select and copy */ }
         _status.Text = copied ? $"Azure JSON for {result.Count} settings copied to the clipboard" : _status.Text;
         _ui.Prompt($"Azure Advanced edit JSON - {result.Count} settings{(copied ? " (copied)" : "")}",

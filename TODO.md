@@ -35,12 +35,29 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
   coloured from the active theme's slots. Needs a try: Terminal.Gui's `TextView` can colour ranges, but the raw
   editor has to stay fast on a large file and keep working with select, cut, paste and undo. `Jsonc.cs` already scans
   the text into spans (comments included), so the scanner can feed the colouring.
-- [ ] **A validator so the file can't be broken by hand.** Check the text with the same JSONC parser while editing
-  (or on save), and when it is invalid refuse to save and say so. Saving a broken `secrets.json` makes the app that
-  reads it fail on startup, so the rule is: never write invalid JSON.
-- [ ] **Pinpoint the error**: line and column plus the reason ("expected `,` or `}`", "unterminated string"), shown on
-  the status line, and move the cursor to the position. Needs the parser to report positions. Nice extra: mark the
-  line in the editor, and offer to jump to the next error.
+- [x] **A validator so the file can't be broken by hand.** Saving invalid JSON is refused ("Invalid JSON - nothing
+  saved"). Seen working in the real UI.
+- [ ] **Pinpoint the error.** Today the message is the raw .NET text with zero-based positions ("'o' is an invalid start
+  of a value. LineNumber: 0 | BytePositionInLine: 0"), and after you dismiss it the editor closes and the typed text is
+  lost. Wanted: "line 1, column 1" plus a plain reason, the editor reopened with the text and the cursor on the error
+  (the value editor already reopens after a bad value). Nice extra: mark the line, jump to the next error.
+
+## 1c. UI polish found while driving the real TUI
+
+- [ ] No sign that a filter is active after `/` (the list just shrinks): show it in the pane title, e.g. `Secrets · Worker · filter: smtp`.
+- [ ] The hint bar is cut off in a narrow terminal (`A Azure`, `S Settings`, `q Quit` disappear below about 100 columns):
+  wrap it onto two lines or show a short form.
+- [ ] The theme list has 20 rows and scrolls after 12, with no sign that there are more: add a "(20 themes)" or a scroll mark.
+- [ ] A long value is cut at the pane edge with no ellipsis; show `…`.
+- [ ] `.env` import of a key that is not there yet creates text (`"true"`, `"30"`) since a `.env` file has no types;
+  offer to guess the type (number, true/false) or say so in the status line.
+- [ ] The Azure export and `c Copy` write to the clipboard without asking (a demo run overwrote the real clipboard with
+  fake values). `DSM_NO_CLIPBOARD=1` now turns it off; still to decide: ask first, or only copy when the user presses a key.
+- [ ] The Azure JSON dialog shows `^S save`, which is meaningless there (nothing is saved): use its own hint line.
+- [ ] **Robustness:** `dsm` draws nothing in a terminal that ignores the window-size query (CSI 18 t), such as xterm.js
+  without `windowOptions`. After a short wait it could fall back to the size the operating system reports.
+- [x] Screenshots and GIFs of a real workflow for the README (the fake project and the scripts are in `docs/demo`).
+  Done on macOS Arm64 only; shots of the Windows build would be nice.
 
 ## 2. appsettings.json to user-secrets migration
 

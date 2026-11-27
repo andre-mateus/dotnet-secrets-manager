@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text;
 using Terminal.Gui.App;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
@@ -11,9 +12,12 @@ namespace Dsm;
 /// <summary>Modal helpers shared by the main window and the typed builder.</summary>
 public sealed class Dialogs(IApplication app)
 {
-    const string EditorHints = " ^A select all  ^X cut  ^C copy  ^V paste  ^Z undo │ F2 find  F3 next  F4 replace";
+    const string EditorHints = " ^S save │ ^A select all  ^X cut  ^C copy  ^V paste  ^Z undo │ F2 find  F3 next  F4 replace";
 
     string _lastFind = "";
+
+    // '_' marks a hotkey in labels; keys, paths and values contain it, so switch that off for text we show.
+    static readonly Rune NoHotKey = new('￿');
 
     /// <summary>Centre the buttons of every dialog created from now on (v2 defaults to the right edge). Call after Application.Init.</summary>
     public static void UseCenteredButtons()
@@ -35,7 +39,7 @@ public sealed class Dialogs(IApplication app)
     {
         string? result = null;
         var dialog = new Dialog { Title = title, Width = Dim.Percent(multiline ? 80 : 60), Height = multiline ? Dim.Percent(80) : 9 };
-        var lbl = new Label { X = 1, Y = 0, Text = label };
+        var lbl = new Label { X = 1, Y = 0, Text = label, HotKeySpecifier = NoHotKey };
         View input = multiline
             ? new TextView { X = 1, Y = 1, Width = Dim.Fill(1), Height = Dim.Fill(3), Text = initial }
             : new TextField { X = 1, Y = 1, Width = Dim.Fill(1), Text = initial };
@@ -48,13 +52,22 @@ public sealed class Dialogs(IApplication app)
             e.Handled = true;
         };
         cancel.Accepting += (_, e) => { app.RequestStop(); e.Handled = true; };
+        // Enter in a single-line field means OK. Without this the dialog's own default handling closes it and the edit is lost.
+        if (input is TextField field)
+            field.Accepting += (_, e) => { result = field.Text; app.RequestStop(); e.Handled = true; };
         dialog.Add(lbl, input);
         if (input is TextView editor)
         {
             var hints = new Label { X = 1, Y = Pos.AnchorEnd(3), Width = Dim.Fill(1), Text = EditorHints };
             var status = new Label { X = 1, Y = Pos.AnchorEnd(2), Width = Dim.Fill(1), Text = "" };
             dialog.Add(hints, status);
-            editor.KeyDown += (_, k) => EditorKey(editor, status, k);
+            // Ctrl+S saves from the keyboard. Tab types a tab here and Ctrl+Enter is the same key as Enter in most terminals,
+            // so without this the OK button could only be reached with the mouse.
+            editor.KeyDown += (_, k) =>
+            {
+                if (k == Key.S.WithCtrl) { result = editor.Text; app.RequestStop(); k.Handled = true; }
+                else EditorKey(editor, status, k);
+            };
         }
         dialog.AddButton(ok);
         dialog.AddButton(cancel);
@@ -81,8 +94,10 @@ public sealed class Dialogs(IApplication app)
         var cancel = new Button { Text = "Cancel" };
         ok.Accepting += (_, e) => { result = list.SelectedItem; app.RequestStop(); e.Handled = true; };
         cancel.Accepting += (_, e) => { app.RequestStop(); e.Handled = true; };
+        // Enter on a list row picks it (same reason as in Prompt).
+        list.Accepting += (_, e) => { result = list.SelectedItem; app.RequestStop(); e.Handled = true; };
         dialog.Add(list);
-        if (note is not null) dialog.Add(new Label { X = 1, Y = visibleRows + 2, Height = noteLines, Text = note });
+        if (note is not null) dialog.Add(new Label { X = 1, Y = visibleRows + 2, Height = noteLines, Text = note, HotKeySpecifier = NoHotKey });
         dialog.AddButton(ok);
         dialog.AddButton(cancel);
         app.Run(dialog);

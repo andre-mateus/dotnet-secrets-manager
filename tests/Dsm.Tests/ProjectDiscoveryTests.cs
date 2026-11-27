@@ -70,4 +70,71 @@ public class ProjectDiscoveryTests
         ProjectDiscovery.SetUserSecretsId(p, "id1");
         Assert.Contains("<UserSecretsId>id1</UserSecretsId>", File.ReadAllText(p));
     }
+
+    // ---- the edit is one small insertion: nothing else in the file changes ------------------------------
+
+    static string RawProj(string text, bool bom = false, string name = "A")
+    {
+        var p = Path.Combine(Tmp(), name + ".csproj");
+        File.WriteAllText(p, text, new System.Text.UTF8Encoding(bom));
+        return p;
+    }
+
+    [Fact]
+    public void SetUserSecretsId_KeepsTheLayout_AddsNoXmlDeclarationOrBom()
+    {
+        var p = RawProj("<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n\n  <PropertyGroup>\n    <TargetFramework>net11.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n\n</Project>\n");
+        ProjectDiscovery.SetUserSecretsId(p, "id1");
+
+        Assert.Equal("<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n\n  <PropertyGroup>\n    <TargetFramework>net11.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <UserSecretsId>id1</UserSecretsId>\n  </PropertyGroup>\n\n</Project>\n",
+            File.ReadAllText(p));
+        Assert.NotEqual(0xEF, File.ReadAllBytes(p)[0]); // no byte-order mark was added
+    }
+
+    [Fact]
+    public void SetUserSecretsId_KeepsWindowsLineEndings()
+    {
+        var p = RawProj("<Project>\r\n  <PropertyGroup>\r\n    <A>1</A>\r\n  </PropertyGroup>\r\n</Project>\r\n");
+        ProjectDiscovery.SetUserSecretsId(p, "id1");
+        Assert.Equal("<Project>\r\n  <PropertyGroup>\r\n    <A>1</A>\r\n    <UserSecretsId>id1</UserSecretsId>\r\n  </PropertyGroup>\r\n</Project>\r\n", File.ReadAllText(p));
+    }
+
+    [Fact]
+    public void SetUserSecretsId_KeepsAByteOrderMarkThatWasThere()
+    {
+        var p = RawProj("<Project>\n  <PropertyGroup>\n    <A>1</A>\n  </PropertyGroup>\n</Project>\n", bom: true);
+        ProjectDiscovery.SetUserSecretsId(p, "id1");
+        Assert.Equal([0xEF, 0xBB, 0xBF], File.ReadAllBytes(p)[..3]);
+        Assert.Equal(1, File.ReadAllText(p).Split("<UserSecretsId>").Length - 1);
+    }
+
+    [Fact]
+    public void SetUserSecretsId_EmptyAndSelfClosedGroups_GetOneIndentedLine()
+    {
+        var empty = RawProj("<Project>\n  <PropertyGroup>\n  </PropertyGroup>\n</Project>\n");
+        ProjectDiscovery.SetUserSecretsId(empty, "id1");
+        Assert.Equal("<Project>\n  <PropertyGroup>\n    <UserSecretsId>id1</UserSecretsId>\n  </PropertyGroup>\n</Project>\n", File.ReadAllText(empty));
+
+        var selfClosed = RawProj("<Project>\n  <PropertyGroup />\n</Project>\n");
+        ProjectDiscovery.SetUserSecretsId(selfClosed, "id1");
+        Assert.Equal("<Project>\n  <PropertyGroup>\n    <UserSecretsId>id1</UserSecretsId>\n  </PropertyGroup>\n</Project>\n", File.ReadAllText(selfClosed));
+    }
+
+    [Fact]
+    public void SetUserSecretsId_SkipsAConditionalGroup_AndAddsAPropertyGroupWhenThereIsNoPlainOne()
+    {
+        var p = RawProj("<Project>\n  <PropertyGroup Condition=\"'$(X)' == '1'\">\n    <A>1</A>\n  </PropertyGroup>\n</Project>\n");
+        ProjectDiscovery.SetUserSecretsId(p, "id1");
+        Assert.Equal("<Project>\n  <PropertyGroup>\n    <UserSecretsId>id1</UserSecretsId>\n  </PropertyGroup>\n  <PropertyGroup Condition=\"'$(X)' == '1'\">\n    <A>1</A>\n  </PropertyGroup>\n</Project>\n", File.ReadAllText(p));
+    }
+
+    [Fact]
+    public void SetUserSecretsId_Utf16File_IsRefusedUntouched()
+    {
+        var p = Path.Combine(Tmp(), "A.csproj");
+        File.WriteAllText(p, "<Project><PropertyGroup/></Project>", System.Text.Encoding.Unicode);
+        var before = File.ReadAllBytes(p);
+        Assert.Throws<InvalidDataException>(() => ProjectDiscovery.SetUserSecretsId(p, "id1"));
+        Assert.Equal(before, File.ReadAllBytes(p));
+    }
 }
