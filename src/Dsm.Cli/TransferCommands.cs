@@ -99,12 +99,7 @@ public static class TransferCommands
         if (File.Exists(full) && !yes && !ctx.Ask($"{full} exists. Overwrite it?"))
             throw new CommandFailed($"{full} already exists; pass --yes to overwrite it");
 
-        // The file holds secrets in plain text: where the system has Unix permissions, create it readable by its owner only.
-        var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write };
-        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-        using var stream = new FileStream(full, options);
-        using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        writer.Write(text);
+        PrivateFile.WriteAllText(full, text); // the file holds secrets in plain text: owner-only
         ctx.Err.WriteLine($"Wrote {full}");
     }
 }
