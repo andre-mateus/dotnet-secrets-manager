@@ -88,6 +88,8 @@ visible.
 In the raw editor (and the other multi-line editors): `Ctrl+S` save, `Esc` cancel, `F2` or `Ctrl+W` find, `F3` find
 next, `F4` or `Ctrl+R` replace all, and the usual `Ctrl+A/X/C/V/Z`. In a one-line box and in lists, `Enter` confirms.
 
+The Azure export and `c` put text on the system clipboard. Set `DSM_NO_CLIPBOARD=1` to stop `dsm` from ever touching it.
+
 ## Settings
 
 An optional `settings.json`: `~/.config/dsm/settings.json` (or `$XDG_CONFIG_HOME/dsm/settings.json`) on macOS and

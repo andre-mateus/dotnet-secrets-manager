@@ -51,8 +51,9 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 - [ ] A long value is cut at the pane edge with no ellipsis; show `…`.
 - [ ] `.env` import of a key that is not there yet creates text (`"true"`, `"30"`) since a `.env` file has no types;
   offer to guess the type (number, true/false) or say so in the status line.
-- [ ] The Azure export and `c Copy` write to the clipboard without asking: say what was copied in a dialog or keep the
-  clipboard untouched unless the user confirms (a demo run overwrote the real clipboard with fake values).
+- [ ] The Azure export and `c Copy` write to the clipboard without asking (a demo run overwrote the real clipboard with
+  fake values). `DSM_NO_CLIPBOARD=1` now turns it off; still to decide: ask first, or only copy when the user presses a key.
+- [ ] The Azure JSON dialog shows `^S save`, which is meaningless there (nothing is saved): use its own hint line.
 - [ ] **Robustness:** `dsm` draws nothing in a terminal that ignores the window-size query (CSI 18 t), such as xterm.js
   without `windowOptions`. After a short wait it could fall back to the size the operating system reports.
 - [ ] Screenshots and GIFs of a real workflow for the README (the fake project is in `docs/demo`).

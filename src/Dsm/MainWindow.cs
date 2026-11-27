@@ -287,9 +287,14 @@ public sealed class MainWindow : Window
         Save();
     }
 
+    // DSM_NO_CLIPBOARD=1 keeps dsm away from the system clipboard entirely (the demo recordings use it so they can never
+    // replace what the person running them had copied).
+    static bool ClipboardAllowed => string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DSM_NO_CLIPBOARD"));
+
     void CopyKey()
     {
         if (SelectedKey is not { } key) return;
+        if (!ClipboardAllowed) { _status.Text = "Clipboard disabled (DSM_NO_CLIPBOARD is set)"; return; }
         try { _app.Clipboard?.SetClipboardData(key); _status.Text = $"Copied key '{key}'"; }
         catch (Exception e) { _status.Text = "Clipboard unavailable: " + e.Message; }
     }
@@ -368,7 +373,7 @@ public sealed class MainWindow : Window
         }
 
         var copied = false;
-        try { if (_app.Clipboard is { } clipboard) { clipboard.SetClipboardData(result.Json); copied = true; } }
+        try { if (ClipboardAllowed && _app.Clipboard is { } clipboard) { clipboard.SetClipboardData(result.Json); copied = true; } }
         catch (Exception) { /* clipboard unavailable: the editor below still lets the user select and copy */ }
         _status.Text = copied ? $"Azure JSON for {result.Count} settings copied to the clipboard" : _status.Text;
         _ui.Prompt($"Azure Advanced edit JSON - {result.Count} settings{(copied ? " (copied)" : "")}",

@@ -7,7 +7,8 @@
 # What keeps it safe:
 #  - it listens on 127.0.0.1 only, for one browser at a time;
 #  - the shell starts with an EMPTY environment (env -i): none of your variables, tokens or PATH leak in, and its PATH holds
-#    only dsm, bash, clear, ls and cat (no clipboard tools, so your real clipboard is never touched);
+#    only dsm, bash, clear, ls and cat, and DSM_NO_CLIPBOARD=1 stops dsm from touching your real clipboard (its Azure
+#    export and "c Copy" would otherwise replace it; a trimmed PATH alone does not help, dsm uses the system API);
 #  - HOME and XDG_CONFIG_HOME point into a temporary folder holding fake secrets (see fixture.sh), so your real
 #    ~/.microsoft/usersecrets and ~/.config/dsm are never read or written;
 #  - the temporary folder is deleted when you stop the script (Ctrl+C).
@@ -21,12 +22,10 @@ port=${2:-7681}
 command -v ttyd >/dev/null || { echo "ttyd is not installed (brew install ttyd)" >&2; exit 2; }
 
 here=$(cd "$(dirname "$0")" && pwd)
-demo=$(mktemp -d)
+demo=$(mktemp -d "${TMPDIR:-/tmp}/dsm-demo.XXXXXX")
 trap 'rm -rf "$demo"' EXIT INT TERM
-sh "$here/fixture.sh" "$demo/fixture" >/dev/null
 
-# The demo shell gets a PATH with only what it needs, so dsm cannot reach pbcopy/xclip and overwrite your real clipboard
-# (its Azure export and "c Copy" put text there).
+# The demo shell gets a PATH with only what it needs (no other tools, no pbcopy/xclip fallbacks).
 mkdir "$demo/path"
 ln -s "$bin/dsm" "$demo/path/dsm"
 for tool in bash clear ls cat; do
@@ -34,11 +33,26 @@ for tool in bash clear ls cat; do
   ln -s "$src" "$demo/path/$tool"
 done
 
-echo "Open http://127.0.0.1:$port  (Ctrl+C here to stop and delete the fake project)"
+# ttyd starts this once per browser connection, so every reload of the page gets a brand new fake project: whatever was
+# edited, deleted or exported in the previous session is gone. Each session's folder is removed when you stop the script.
+cat > "$demo/session.sh" <<EOF
+#!/bin/sh
+set -eu
+s=\$(mktemp -d "$demo/s.XXXXXX")
+sh "$here/fixture.sh" "\$s/fixture" >/dev/null
+mkdir -p "\$s/fixture/home/.config/dsm"
+# The theme paints its own background, so screenshots look the same whatever the browser terminal's colours are.
+printf '{ "background": "theme" }\n' > "\$s/fixture/home/.config/dsm/settings.json"
+cd "\$s/fixture/work"
+exec env -i "HOME=\$s/fixture/home" "XDG_CONFIG_HOME=\$s/fixture/home/.config" \\
+  "PATH=$demo/path" TERM=xterm-256color COLORTERM=truecolor LANG=en_US.UTF-8 'PS1=\$ ' \\
+  BASH_SILENCE_DEPRECATION_WARNING=1 DSM_NO_CLIPBOARD=1 bash --noprofile --norc
+EOF
+
+echo "Open http://127.0.0.1:$port  (reload the page for a fresh fake project; Ctrl+C here to stop and delete everything)"
 # windowOptions: Terminal.Gui asks the terminal for its size with CSI 18 t and draws nothing until it gets the answer;
-# the browser terminal (xterm.js) only answers when this is switched on.
-ttyd -p "$port" -i 127.0.0.1 -W -m 1 -w "$demo/fixture/work" -t fontSize=16 \
+# the browser terminal (xterm.js) only answers when this is switched on. The background matches Catppuccin Mocha.
+ttyd -p "$port" -i 127.0.0.1 -W -m 1 -t fontSize=16 \
   -t 'windowOptions={"getWinSizeChars":true,"getWinSizePixels":true}' \
-  env -i "HOME=$demo/fixture/home" "XDG_CONFIG_HOME=$demo/fixture/home/.config" \
-  "PATH=$demo/path" TERM=xterm-256color COLORTERM=truecolor LANG=en_US.UTF-8 'PS1=$ ' \
-  BASH_SILENCE_DEPRECATION_WARNING=1 bash --noprofile --norc
+  -t 'theme={"background":"#1e1e2e","foreground":"#cdd6f4","cursor":"#f5e0dc"}' \
+  sh "$demo/session.sh"
