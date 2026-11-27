@@ -13,14 +13,14 @@ jobs:
   build:
     # Native AOT can't be cross-compiled between operating systems or CPU types, so each target builds on its own kind of
     # runner. The platforms are the ones .NET 11 supports: Windows x64/Arm64, macOS Arm64 (and Intel), Linux glibc and
-    # Alpine (musl) on x64/Arm64. Linux glibc builds on 22.04, the oldest Ubuntu .NET 11 lists, so the binary needs
-    # glibc 2.35 or newer. Alpine builds inside the .NET Alpine SDK image.
+    # Alpine (musl) on x64/Arm64. Linux glibc builds on Ubuntu 24.04, the oldest Ubuntu we support, so the binary
+    # needs glibc 2.39 or newer. Alpine builds inside the .NET Alpine SDK image.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, rid: linux-x64 }
-          - { os: ubuntu-22.04-arm, rid: linux-arm64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
           - { os: ubuntu-latest, rid: linux-musl-x64, container: 'mcr.microsoft.com/dotnet/sdk:11.0-alpine' }
           - { os: ubuntu-24.04-arm, rid: linux-musl-arm64, container: 'mcr.microsoft.com/dotnet/sdk:11.0-alpine' }
           - { os: windows-latest, rid: win-x64 }

@@ -91,11 +91,11 @@ removing them from the repo. So **Move** is the main path and Copy the cautious 
   `dotnet-secrets-manager` (command stays `dsm`) and MIT were the proposals, both undecided.
 - [ ] Smoke test in CI: start `dsm` in a pseudo-terminal on Linux and macOS, send `q`, check it exits cleanly.
   Then drop `libonigwrap` from the archives if it is never needed (single file).
-- [x] Builds for the platforms .NET 11 supports: Linux x64/Arm64 on `ubuntu-22.04` (glibc 2.35+), Alpine musl
+- [x] Builds for the platforms .NET 11 supports: Linux x64/Arm64 on `ubuntu-24.04` (glibc 2.39+; Ubuntu 22.04 is deliberately not supported), Alpine musl
   x64/Arm64 (in the .NET Alpine SDK image), Windows x64/Arm64, macOS Arm64 and Intel.
-- [ ] Older glibc. .NET 11's own Linux baseline is glibc 2.27 (its Libc table names Ubuntu 18.04) and it supports RHEL 8
-  (glibc 2.28), but the Ubuntu 22.04 build needs 2.35, so it won't run on RHEL 8. Build the glibc targets in an older-glibc
-  container to match.
+- [ ] **[?]** RHEL 9 and 8. .NET 11 supports them (RHEL 9 has glibc 2.34, RHEL 8 has 2.28; its own Linux baseline is glibc
+  2.27), but the Ubuntu 24.04 build needs 2.39, so it won't run there. Only worth it if someone needs those: build the
+  glibc targets in an older-glibc container.
 - [ ] Not built: 32-bit Windows (x86) and Linux Arm32 (Alpine, Debian, Fedora, Ubuntu). .NET 11 supports them; whether
   Native AOT can target them, and whether anyone needs them, is unverified.
 - [ ] Intel macOS (supported by .NET 11) builds on `macos-15-intel`, the last Intel runner image GitHub offers; check its
