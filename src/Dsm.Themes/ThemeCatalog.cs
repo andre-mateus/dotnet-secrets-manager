@@ -2,8 +2,7 @@ namespace Dsm.Themes;
 
 /// <summary>
 /// The built-in themes: terminal (the default: the terminal's own palette, so the terminal's theme restyles the app),
-/// catppuccin (picks Mocha or Latte from the terminal's background), the palette themes below by name, and classic
-/// (Terminal.Gui's look).
+/// the palette themes below by name (nothing is picked automatically), and classic (Terminal.Gui's look).
 /// </summary>
 /// <remarks>
 /// Every palette uses the official colours of its theme (see the source named on each group). The nine slots are
@@ -92,16 +91,14 @@ public static class ThemeCatalog
         RosePine, RosePineMoon, RosePineDawn,
     ];
 
-    public static readonly string[] Names = ["terminal", "catppuccin", .. Palettes.Select(p => p.Name), "classic"];
+    public static readonly string[] Names = ["terminal", .. Palettes.Select(p => p.Name), "classic"];
 
     /// <param name="name">One of <see cref="Names"/>.</param>
-    /// <param name="terminalIsDark">Asked only for "catppuccin", the one theme that depends on the terminal (it can take a moment).</param>
     /// <exception cref="ArgumentException">The name is not a built-in theme.</exception>
-    public static ResolvedTheme Resolve(string name, Func<bool> terminalIsDark) => name switch
+    public static ResolvedTheme Resolve(string name) => name switch
     {
         "classic" => new(ThemeKind.Classic, null),
         "terminal" => new(ThemeKind.Terminal, null),
-        "catppuccin" => new(ThemeKind.Palette, terminalIsDark() ? Mocha : Latte),
         _ => Palettes.FirstOrDefault(p => p.Name == name) is { } palette
             ? new(ThemeKind.Palette, palette)
             : throw new ArgumentException($"unknown theme '{name}'", nameof(name)),

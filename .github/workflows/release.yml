@@ -86,4 +86,7 @@ jobs:
           flags=""
           # A tag like v1.0.0-rc1 is published as a pre-release.
           [[ "$GITHUB_REF_NAME" == *-* ]] && flags="--prerelease"
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes $flags
+          # The generated notes end every line with the full pull request URL; "#12" is shorter and GitHub still links it.
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" --jq .body \
+            | sed -E 's|https://github.com/[^ ]+/pull/([0-9]+)|#\1|g' > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md $flags

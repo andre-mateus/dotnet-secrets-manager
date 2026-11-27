@@ -19,7 +19,7 @@ public class ThemesTests
         Assert.Equal(underline ? TextStyle.Underline : TextStyle.None, actual.Value.Style);
     }
 
-    static ResolvedTheme Resolve(string name) => ThemeCatalog.Resolve(name, () => throw new InvalidOperationException("the terminal must not be asked"));
+    static ResolvedTheme Resolve(string name) => ThemeCatalog.Resolve(name);
 
     // ---- the catalogue --------------------------------------------------------------------------------
 
@@ -28,12 +28,12 @@ public class ThemesTests
     {
         Assert.Equal(
         [
-            "terminal", "catppuccin", "mocha", "macchiato", "frappe", "latte", "dracula",
+            "terminal", "mocha", "macchiato", "frappe", "latte", "dracula",
             "tokyo-night", "tokyo-night-storm", "tokyo-night-day", "solarized-dark", "solarized-light",
             "gruvbox-dark", "gruvbox-light", "nord", "one-dark", "rose-pine", "rose-pine-moon", "rose-pine-dawn", "classic",
         ], ThemeCatalog.Names);
         Assert.Equal("terminal", ThemeCatalog.Default); // follows the terminal's own theme unless told otherwise
-        foreach (var name in ThemeCatalog.Names) Assert.NotNull(ThemeCatalog.Resolve(name, () => true));
+        foreach (var name in ThemeCatalog.Names) Assert.NotNull(ThemeCatalog.Resolve(name));
     }
 
     // background, text, subtle, muted, field, accent, selection, hotkey, error
@@ -83,16 +83,12 @@ public class ThemesTests
         Assert.Equal(names.Count, names.Distinct().Count());
         Assert.DoesNotContain("terminal", names);
         Assert.DoesNotContain("classic", names);
-        Assert.DoesNotContain("catppuccin", names);
         Assert.Equal(ThemeCatalog.Names.Length, ThemeCatalog.Names.Distinct().Count());
     }
 
     [Fact]
-    public void Resolve_Catppuccin_FollowsTheTerminalBackground()
-    {
-        Assert.Same(ThemeCatalog.Mocha, ThemeCatalog.Resolve("catppuccin", () => true).Definition);
-        Assert.Same(ThemeCatalog.Latte, ThemeCatalog.Resolve("catppuccin", () => false).Definition);
-    }
+    public void NoThemeIsChosenAutomatically_CatppuccinIsOnlyTheFourFlavours() =>
+        Assert.Throws<ArgumentException>(() => ThemeCatalog.Resolve("catppuccin"));
 
     [Theory]
     [MemberData(nameof(PaletteNames))]
@@ -114,7 +110,7 @@ public class ThemesTests
     }
 
     [Fact]
-    public void Resolve_UnknownName_Throws() => Assert.Throws<ArgumentException>(() => ThemeCatalog.Resolve("nope", () => true));
+    public void Resolve_UnknownName_Throws() => Assert.Throws<ArgumentException>(() => ThemeCatalog.Resolve("nope"));
 
     // ---- the schemes ----------------------------------------------------------------------------------
 

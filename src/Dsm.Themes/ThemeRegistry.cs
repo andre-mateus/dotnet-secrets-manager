@@ -7,10 +7,9 @@ public sealed class ThemeRegistry(IReadOnlyDictionary<string, ThemeDefinition> c
 
     public bool Contains(string name) => Names.Contains(name);
 
-    /// <param name="terminalIsDark">Asked only for "catppuccin", the one theme that depends on the terminal (it can take a moment).</param>
     /// <exception cref="ArgumentException">The name is neither built in nor a custom theme.</exception>
-    public ResolvedTheme Resolve(string name, Func<bool> terminalIsDark) =>
+    public ResolvedTheme Resolve(string name) =>
         custom.TryGetValue(name, out var definition)
             ? new(ThemeKind.Palette, definition)
-            : ThemeCatalog.Resolve(name, terminalIsDark);
+            : ThemeCatalog.Resolve(name);
 }
