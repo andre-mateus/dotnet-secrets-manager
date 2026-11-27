@@ -194,12 +194,12 @@ public class ThemeSettingsTests
         var registry = ThemeSettings.Parse(Mine).Registry;
         Assert.Equal([.. ThemeCatalog.Names, "mine"], registry.Names);
 
-        var custom = registry.Resolve("mine", () => throw new InvalidOperationException("must not ask the terminal"));
+        var custom = registry.Resolve("mine");
         Assert.Equal(ThemeKind.Palette, custom.Kind);
         Assert.Equal(0x112233, custom.Definition!.Colors.Accent);
 
-        Assert.Equal(ThemeKind.Terminal, registry.Resolve("terminal", () => true).Kind);
-        Assert.Same(ThemeCatalog.Mocha, registry.Resolve("mocha", () => true).Definition);
-        Assert.Throws<ArgumentException>(() => registry.Resolve("nope", () => true));
+        Assert.Equal(ThemeKind.Terminal, registry.Resolve("terminal").Kind);
+        Assert.Same(ThemeCatalog.Mocha, registry.Resolve("mocha").Definition);
+        Assert.Throws<ArgumentException>(() => registry.Resolve("nope"));
     }
 }

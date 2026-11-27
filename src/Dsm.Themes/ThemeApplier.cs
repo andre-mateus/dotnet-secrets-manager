@@ -10,7 +10,7 @@ public static class ThemeApplier
     /// <param name="background">Whether plain areas follow the terminal's background or use the theme's. Ignored by the terminal and classic themes.</param>
     public static void Apply(IApplication app, ThemeRegistry registry, string name, BackgroundMode background)
     {
-        var theme = registry.Resolve(name, () => TerminalIsDark(app));
+        var theme = registry.Resolve(name);
         switch (theme.Kind)
         {
             case ThemeKind.Classic:
@@ -30,12 +30,5 @@ public static class ThemeApplier
     {
         foreach (var schemeName in SchemeManager.GetSchemeNames().ToList())
             SchemeManager.AddScheme(schemeName, schemeName == "Error" ? schemes.Error : schemes.Normal);
-    }
-
-    // The terminal answers a background-colour query shortly after start; wait a moment for it. No answer -> assume dark.
-    static bool TerminalIsDark(IApplication app)
-    {
-        for (var i = 0; i < 10 && app.Driver!.DefaultAttribute is null; i++) Thread.Sleep(30);
-        return app.Driver!.DefaultAttribute is not { } d || d.Background.A == 0 || d.Background.IsDarkColor();
     }
 }

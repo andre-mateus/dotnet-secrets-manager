@@ -105,8 +105,8 @@ A theme has nine colours, each `#rrggbb`: `background`, `text`, `subtle`, `muted
 | Theme | What it is |
 |---|---|
 | `terminal` | **The default.** Your terminal's own 16 colours, so whatever theme your terminal uses restyles dsm. |
-| `catppuccin` | Catppuccin Mocha on a dark terminal and Latte on a light one (chosen from your terminal's background). |
-| `mocha`, `macchiato`, `frappe`, `latte` | The four Catppuccin flavours. |
+| `mocha`, `macchiato`, `frappe` | Catppuccin Mocha, Macchiato and Frappé (dark). |
+| `latte` | Catppuccin Latte (light). |
 | `dracula` | Dracula |
 | `tokyo-night`, `tokyo-night-storm`, `tokyo-night-day` | Tokyo Night: night, storm, and the light day variant. |
 | `solarized-dark`, `solarized-light` | Solarized |
@@ -116,7 +116,8 @@ A theme has nine colours, each `#rrggbb`: `background`, `text`, `subtle`, `muted
 | `rose-pine`, `rose-pine-moon`, `rose-pine-dawn` | Rosé Pine: main, moon, and the light dawn variant. |
 | `classic` | Terminal.Gui's own look. |
 
-All but `terminal` and `classic` are true-colour palettes with the theme's official colours (they need a terminal with
+No theme is picked for you from the terminal's background; `terminal` is the only one that follows the terminal. All but
+`terminal` and `classic` are true-colour palettes with the theme's official colours (they need a terminal with
 true-colour support). They draw on your terminal's own background by default; set `"background": "theme"` in
 `settings.json` to paint the theme's background instead.
 

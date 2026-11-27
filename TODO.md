@@ -22,9 +22,25 @@ Planned work and ideas. Tick items off as they ship. **[?]** means a decision is
 - [x] More built-in themes as standalone themes, each from its official palette (17 palette themes now): Dracula,
   Tokyo Night (night, storm, day), Solarized (dark, light), Gruvbox (dark, light), Nord, One Dark, Rose Pine (main,
   moon, dawn), next to the four Catppuccin flavours. A contrast test guards the readability of every one.
+- [x] No automatic theme: the `catppuccin` name (which picked Mocha or Latte by asking the terminal for its background,
+  up to 0.3 s at every start) was removed. Use `mocha`, `macchiato`, `frappe` or `latte`. `terminal` is the only theme
+  that follows the terminal. A `"theme": "catppuccin"` in an old settings.json now shows a warning and falls back.
 - [ ] More themes later, if wanted: Monokai, Material, Ayu, Everforest, Kanagawa, GitHub light/dark. Nord and One Dark
   have no official light variant, so none was added.
 - [ ] Other settings that would fit later: start masked or not, default Azure target, default slot-setting answer.
+
+## 1b. Raw JSON editor: highlighting and validation
+
+- [ ] **Syntax highlighting** in the raw editor (keys, strings, numbers, true/false/null, comments, punctuation),
+  coloured from the active theme's slots. Needs a try: Terminal.Gui's `TextView` can colour ranges, but the raw
+  editor has to stay fast on a large file and keep working with select, cut, paste and undo. `Jsonc.cs` already scans
+  the text into spans (comments included), so the scanner can feed the colouring.
+- [ ] **A validator so the file can't be broken by hand.** Check the text with the same JSONC parser while editing
+  (or on save), and when it is invalid refuse to save and say so. Saving a broken `secrets.json` makes the app that
+  reads it fail on startup, so the rule is: never write invalid JSON.
+- [ ] **Pinpoint the error**: line and column plus the reason ("expected `,` or `}`", "unterminated string"), shown on
+  the status line, and move the cursor to the position. Needs the parser to report positions. Nice extra: mark the
+  line in the editor, and offer to jump to the next error.
 
 ## 2. appsettings.json to user-secrets migration
 
