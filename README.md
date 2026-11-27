@@ -85,8 +85,8 @@ visible.
 | `S` | Settings (the theme) |
 | `q` | Quit |
 
-In the raw editor: `F2` or `Ctrl+W` find, `F3` find next, `F4` or `Ctrl+R` replace all, and the usual
-`Ctrl+A/X/C/V/Z`.
+In the raw editor (and the other multi-line editors): `Ctrl+S` save, `Esc` cancel, `F2` or `Ctrl+W` find, `F3` find
+next, `F4` or `Ctrl+R` replace all, and the usual `Ctrl+A/X/C/V/Z`. In a one-line box and in lists, `Enter` confirms.
 
 ## Settings
 
