@@ -42,7 +42,7 @@ that folder on your `PATH` rather than copying `dsm` alone. Each release has a `
 | macOS Intel | `dsm-<version>-osx-x64.tar.gz` |
 
 These are the platforms .NET 11 supports. The glibc Linux builds are made on Ubuntu 22.04, so they need glibc 2.35
-or newer (Ubuntu 22.04+, Debian 13, RHEL 9+, Fedora); RHEL 8 is not covered. Check with `uname -m` and, on Linux,
+or newer (Ubuntu 22.04+, Debian 13, RHEL 9+, Fedora); RHEL 8 is not covered yet. Check with `uname -m` and, on Linux,
 `ldd --version` (musl says so) if you are unsure which one you have. 32-bit builds are not published.
 
 The binaries are not code-signed, and Windows SmartScreen may show a warning.
