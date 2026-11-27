@@ -32,12 +32,20 @@ that folder on your `PATH` rather than copying `dsm` alone. Each release has a `
 
 | System | Archive |
 |---|---|
-| Windows x64 | `dsm-<version>-win-x64.zip` |
-| Linux x64 | `dsm-<version>-linux-x64.tar.gz` |
+| Windows 10/11 x64 | `dsm-<version>-win-x64.zip` |
+| Windows 11 on Arm | `dsm-<version>-win-arm64.zip` |
+| Linux x64 (glibc) | `dsm-<version>-linux-x64.tar.gz` |
+| Linux Arm64 (glibc) | `dsm-<version>-linux-arm64.tar.gz` |
+| Alpine Linux x64 (musl) | `dsm-<version>-linux-musl-x64.tar.gz` |
+| Alpine Linux Arm64 (musl) | `dsm-<version>-linux-musl-arm64.tar.gz` |
 | macOS Apple silicon | `dsm-<version>-osx-arm64.tar.gz` |
+| macOS Intel | `dsm-<version>-osx-x64.tar.gz` |
 
-The binaries are not code-signed, and Windows SmartScreen may show a warning. No Intel Mac, ARM Linux or
-ARM Windows build is published yet.
+These are the platforms .NET 11 supports. The glibc Linux builds are made on Ubuntu 24.04, so they need glibc 2.39
+or newer (Ubuntu 24.04 and 26.04, Debian 13, RHEL 10, Fedora). Ubuntu 22.04, RHEL 8 and RHEL 9 are not supported. Check with `uname -m` and, on Linux,
+`ldd --version` (musl says so) if you are unsure which one you have. 32-bit builds are not published.
+
+The binaries are not code-signed, and Windows SmartScreen may show a warning.
 
 **macOS:** a binary downloaded with a browser is quarantined, and macOS refuses to run it ("dsm cannot be opened
 because the developer cannot be verified", or "killed"). After extracting, remove the quarantine flag from the whole

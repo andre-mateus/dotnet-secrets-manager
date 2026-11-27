@@ -8,31 +8,59 @@ on:
 
 jobs:
   build:
-    # Native AOT can't be cross-compiled between operating systems, so each OS builds its own binary.
+    # Same targets as the release workflow (keep the two matrices in step): native AOT can't be cross-compiled between
+    # operating systems or CPU types, so each target builds on its own kind of runner.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: ubuntu-latest, rid: linux-musl-x64, image: 'mcr.microsoft.com/dotnet/sdk:11.0-alpine' }
+          - { os: ubuntu-24.04-arm, rid: linux-musl-arm64, image: 'mcr.microsoft.com/dotnet/sdk:11.0-alpine' }
+          - { os: windows-latest, rid: win-x64 }
+          - { os: windows-11-arm, rid: win-arm64 }
+          - { os: macos-latest, rid: osx-arm64 }
+          - { os: macos-15-intel, rid: osx-x64 }
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
+      # Alpine builds run in a container started by hand: GitHub's JavaScript actions (checkout, upload-artifact) can't run
+      # inside an Alpine job container on Arm runners, so only the build itself goes in the container.
       - uses: actions/setup-dotnet@v4
+        if: matrix.image == ''
         with:
           dotnet-version: 11.0.x
 
       - name: Native AOT prerequisites (Linux)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.image == ''
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
 
       - name: Test
+        if: matrix.image == ''
         run: dotnet test Dsm.slnx -c Release
 
       - name: Publish (native AOT)
-        run: dotnet publish src/Dsm -c Release -o out
+        if: matrix.image == ''
+        run: dotnet publish src/Dsm -c Release -r ${{ matrix.rid }} -o out
+
+      - name: Test and publish (Alpine container)
+        if: matrix.image != ''
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" ${{ matrix.image }} sh -c '
+            apk add --no-cache clang build-base zlib-dev &&
+            dotnet test Dsm.slnx -c Release &&
+            dotnet publish src/Dsm -c Release -r ${{ matrix.rid }} -o out
+            status=$?
+            chown -R "$HOST_UID:$HOST_GID" /src   # files made as root would break the workspace clean-up
+            exit $status'
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dsm-${{ runner.os }}
+          name: dsm-${{ matrix.rid }}
           path: out/
           if-no-files-found: error
