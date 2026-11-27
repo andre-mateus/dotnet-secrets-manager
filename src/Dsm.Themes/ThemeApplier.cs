@@ -8,21 +8,22 @@ public static class ThemeApplier
 {
     /// <param name="name">A name from <paramref name="registry"/>.</param>
     /// <param name="background">Whether plain areas follow the terminal's background or use the theme's. Ignored by the terminal and classic themes.</param>
-    public static void Apply(IApplication app, ThemeRegistry registry, string name, BackgroundMode background)
+    /// <returns>The colours for JSON text in the editors that go with the theme.</returns>
+    public static SyntaxStyle Apply(IApplication app, ThemeRegistry registry, string name, BackgroundMode background)
     {
         var theme = registry.Resolve(name);
         switch (theme.Kind)
         {
             case ThemeKind.Classic:
-                return;
+                return SyntaxStyle.Plain;
             case ThemeKind.Terminal:
                 // 16-colour mode sends "ANSI blue" etc. instead of fixed RGB, so the terminal's palette decides the real colours.
                 app.Driver!.Force16Colors = true;
                 Install(SchemeBuilder.Terminal());
-                return;
+                return SyntaxStyle.Ansi();
             default:
                 Install(SchemeBuilder.Build(theme.Definition!.Colors, background));
-                return;
+                return SyntaxStyle.From(theme.Definition.Colors);
         }
     }
 

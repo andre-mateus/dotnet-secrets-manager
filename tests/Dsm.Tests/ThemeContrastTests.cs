@@ -9,27 +9,15 @@ public class ThemeContrastTests
 {
     public static TheoryData<string> PaletteNames => [.. ThemeCatalog.Palettes.Select(p => p.Name)];
 
-    static double Channel(int value)
-    {
-        var c = value / 255.0;
-        return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
-    }
-
-    static double Luminance(int rgb) =>
-        0.2126 * Channel((rgb >> 16) & 0xff) + 0.7152 * Channel((rgb >> 8) & 0xff) + 0.0722 * Channel(rgb & 0xff);
-
-    static double Contrast(int a, int b)
-    {
-        var (hi, lo) = (Luminance(a), Luminance(b));
-        if (hi < lo) (hi, lo) = (lo, hi);
-        return (hi + 0.05) / (lo + 0.05);
-    }
+    static double Contrast(int a, int b) => ColorMath.Contrast(a, b);
 
     [Fact]
     public void Contrast_KnownValues()
     {
         Assert.Equal(21.0, Contrast(0x000000, 0xffffff), 1);
         Assert.Equal(1.0, Contrast(0x123456, 0x123456), 3);
+        Assert.Equal(4.48, Contrast(0x777777, 0xffffff), 2); // mid grey on white: the classic "just under 4.5" example
+        Assert.Equal(Contrast(0x777777, 0xffffff), Contrast(0xffffff, 0x777777)); // the order does not matter
     }
 
     [Theory]

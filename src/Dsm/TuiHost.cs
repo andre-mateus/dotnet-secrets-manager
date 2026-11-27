@@ -30,9 +30,9 @@ static class TuiHost
 
         using var app = Application.Create();
         app.Init();
-        ThemeApplier.Apply(app, registry, themeName, settings.Background);
+        var syntax = ThemeApplier.Apply(app, registry, themeName, settings.Background);
         Dialogs.UseCenteredButtons();
-        using var win = new MainWindow(app, projects, warnings, mask, new ThemeSettingsStore(settingsPath, settings, themeName));
+        using var win = new MainWindow(app, projects, warnings, mask, new ThemeSettingsStore(settingsPath, settings, themeName), syntax);
         app.Run(win);
         return 0;
     }
