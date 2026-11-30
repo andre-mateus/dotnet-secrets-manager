@@ -125,3 +125,5 @@ jobs:
             Remove-Item Env:\DSM_VERSION
             if ($text -notmatch 'no win-x64 build in version 0.0.0') { throw "$ps iex form: unexpected output: $text" }
           }
+          # That last check ends in `exit 1` on purpose, and the step would otherwise end with that code.
+          $global:LASTEXITCODE = 0
