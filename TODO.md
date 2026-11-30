@@ -129,8 +129,11 @@ removing them from the repo. So **Move** is the main path and Copy the cautious 
 - [ ] **Before the repo is ever made public:** review the whole git history and the tags, not just the current files.
   Things removed from the tree can still be in old commits and in the generated "Source code" zips.
 
-- [ ] NuGet package: id, license, metadata, then a manual publish job. See the notes in the chat history: package id
-  `dotnet-secrets-manager` (command stays `dsm`) and MIT were the proposals, both undecided.
+- [x] MIT `LICENSE` and a `SECURITY.md` (private vulnerability reporting must be switched on in the repo settings once it is public).
+- [ ] NuGet package: id, metadata, then a manual publish job. Package id `dotnet-secrets-manager` (command stays `dsm`)
+  was the proposal, undecided.
+- [ ] Release provenance: an attestation step (`actions/attest-build-provenance`) so a download can be verified against the
+  workflow that built it, and Dependabot for the GitHub Actions versions.
 - [ ] Smoke test in CI: start `dsm` in a pseudo-terminal on Linux and macOS, send `q`, check it exits cleanly.
   Then drop `libonigwrap` from the archives if it is never needed (single file).
 - [x] Builds for the platforms .NET 11 supports: Linux x64/Arm64 on `ubuntu-24.04` (glibc 2.39+; Ubuntu 22.04 is deliberately not supported), Alpine musl

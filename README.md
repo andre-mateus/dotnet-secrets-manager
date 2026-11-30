@@ -248,7 +248,11 @@ newer (Ubuntu 24.04 and 26.04, Debian 13, RHEL 10, Fedora). Ubuntu 22.04, RHEL 8
 which one you have? `uname -m` tells you the CPU, and on Linux `ldd --version` says so if you're on musl. 32-bit builds
 are not published.
 
-The binaries aren't code-signed, so Windows SmartScreen may show a warning.
+**The binaries are not code-signed** (no Windows Authenticode certificate, no Apple Developer ID). Expect a Windows
+SmartScreen warning ("More info", then "Run anyway") and the macOS quarantine block below. So check what you downloaded:
+compare its SHA-256 with the release's `SHA256SUMS` (`sha256sum -c SHA256SUMS --ignore-missing`, or `shasum -a 256 -c` on
+macOS, or `Get-FileHash` on Windows), or build it yourself from the source (see below). A checksum from the same release
+page only catches a damaged download, not a tampered release.
 
 **🍎 macOS:** a binary downloaded with a browser is quarantined, and macOS refuses to run it ("dsm cannot be opened
 because the developer cannot be verified", or "killed"). After extracting, remove the quarantine flag from the whole
@@ -307,4 +311,4 @@ The `build` workflow runs the tests and an AOT publish for every platform on eve
 
 ## 📜 License
 
-Not chosen yet.
+[MIT](LICENSE). Security problems: see [SECURITY.md](SECURITY.md).
