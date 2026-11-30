@@ -228,7 +228,22 @@ A theme has nine colours, each `#rrggbb`: `background`, `text`, `subtle`, `muted
 
 ## 📦 Install
 
-Download the archive for your system from the [Releases](../../releases) page and extract it. It holds two files,
+**The quick way.** One command picks the right build for your system, checks its checksum and installs it into
+`~/.local/bin` (no admin rights; on Windows `%USERPROFILE%\.local\bin`). It never edits your shell or PATH: if the folder
+isn't on your `PATH` it prints the line to add. Read a script before you run it: they are in [`scripts/`](scripts).
+
+| System | Install | Uninstall |
+|---|---|---|
+| **Linux and macOS** (bash, zsh, sh) | `curl -fsSL https://raw.githubusercontent.com/andre-mateus/dotnet-secrets-manager/main/scripts/install.sh \| sh` | `curl -fsSL https://raw.githubusercontent.com/andre-mateus/dotnet-secrets-manager/main/scripts/uninstall.sh \| sh` |
+| **Windows** (PowerShell) | `irm https://raw.githubusercontent.com/andre-mateus/dotnet-secrets-manager/main/scripts/install.ps1 \| iex` | `irm https://raw.githubusercontent.com/andre-mateus/dotnet-secrets-manager/main/scripts/uninstall.ps1 \| iex` |
+
+Options: a version other than the latest (`sh -s -- --version 0.3.0`, or `$env:DSM_VERSION = '0.3.0'` before the Windows
+command) and another folder (`--dir`, or `$env:DSM_INSTALL_DIR`). Uninstall keeps your `settings.json` unless you add
+`--purge` (on Windows, save the script and run it with `-Purge`), and never touches your secrets.
+The scripts need a release that has your platform's archive (from the next release on; v0.1.0 and v0.2.0 only have
+Windows x64, Linux x64 and macOS Apple silicon).
+
+**By hand.** Download the archive for your system from the [Releases](../../releases) page and extract it. It holds two files,
 `dsm` (`dsm.exe` on Windows) and a small native library (`libonigwrap`) that must stay in the same folder, so put that
 **folder** on your `PATH` rather than copying `dsm` alone. Each release has a `SHA256SUMS` file to check your download.
 
