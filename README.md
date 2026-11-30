@@ -13,6 +13,19 @@ without hunting for `secrets.json` files or fighting `dotnet user-secrets set` o
 > secrets. It is carefully tested, but read [how much to trust it](#-how-much-to-trust-it) before pointing it at
 > secrets you can't recreate.
 
+**Contents**
+
+- [✨ Why you might like it](#-why-you-might-like-it)
+- [🚀 Quick start](#-quick-start)
+- [🎬 See it in action](#-see-it-in-action)
+- [📋 Cheat sheet](#-cheat-sheet)
+- [🤖 For scripts, CI and AI agents](#-for-scripts-ci-and-ai-agents)
+- [🎨 Themes and settings](#-themes-and-settings)
+- [📦 Install](#-install)
+- [🧪 How much to trust it](#-how-much-to-trust-it)
+- [🔧 Build it yourself](#-build-it-yourself)
+- [📜 License](#-license)
+
 ## ✨ Why you might like it
 
 - 🗂️ **It finds every project** in your solution and shows each one's secrets. Run `dsm` in a folder with a
@@ -92,7 +105,7 @@ decide what happens next.
 | ![Nord](docs/images/theme-nord.png) | ![Rosé Pine Dawn](docs/images/theme-rose-pine-dawn.png) | |
 | `nord` | `rose-pine-dawn` | |
 
-## ⌨️ Cheat sheet
+## 📋 Cheat sheet
 
 ```
 dsm [folder] [--theme <name>] [--mask | --no-mask]
@@ -298,7 +311,7 @@ Every push and pull request builds the native binary and runs the whole test sui
 binary only exists if the tests passed on that platform. "Run by hand" means the interface was used on a real machine;
 the unit tests cover the logic (files, formats, commands, themes) but not the terminal interface.
 
-## 🛠️ Build it yourself
+## 🔧 Build it yourself
 
 You need the .NET 11 SDK.
 
