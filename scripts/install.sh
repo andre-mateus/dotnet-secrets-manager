@@ -50,8 +50,7 @@ on_path() {
 }
 
 # Prints the PATH advice for the folder, based on the login shell. Runs nothing.
-# The '~' and '$HOME' in quotes below are text shown to the user, not paths to expand.
-# shellcheck disable=SC2016,SC2088
+# shellcheck disable=SC2016,SC2088  # '~' and '$HOME' are printed as text, not expanded
 path_advice() {
   dir=$1
   shown=$dir
