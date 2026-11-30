@@ -316,14 +316,6 @@ UI (Terminal.Gui) and the entry point that ties them together.
 Native AOT needs a C/C++ toolchain for the OS you build on (clang and zlib on Linux, the Xcode command line tools on
 macOS, the Visual Studio C++ build tools on Windows), and can't be cross-compiled between operating systems or CPU types.
 
-## 🚢 Releases
-
-Pushing a tag such as `v0.3.0` runs the `release` workflow: it tests and builds all eight binaries, then publishes a
-GitHub Release with the archives and checksums. A tag with a dash (`v0.3.0-rc1`) becomes a pre-release. Running the
-workflow by hand from the Actions tab builds the archives as downloadable artifacts without creating a release.
-
-The `build` workflow runs the tests and an AOT publish for every platform on every push and pull request.
-
 ## 📜 License
 
 [MIT](LICENSE). Security problems: see [SECURITY.md](SECURITY.md).

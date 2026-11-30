@@ -1,3 +1,7 @@
+# How to release: push a tag such as `v0.3.0`. This workflow tests and builds all eight binaries, then publishes a GitHub
+# Release with the archives and SHA256SUMS. A tag with a dash (`v0.3.0-rc1`) becomes a pre-release. Running it by hand
+# from the Actions tab is a dry run: it builds the archives as downloadable artifacts and creates no release.
+# (build.yml runs the tests and an AOT publish for every platform on each push and pull request.)
 name: release
 
 on:
