@@ -50,24 +50,24 @@ on_path() {
 }
 
 # Prints the PATH advice for the folder, based on the login shell. Runs nothing.
-# shellcheck disable=SC2016,SC2088  # '~' and '$HOME' are printed as text, not expanded
 path_advice() {
   dir=$1
   shown=$dir
-  [ "$dir" = "$HOME/.local/bin" ] && shown='$HOME/.local/bin'
+  [ "$dir" = "$HOME/.local/bin" ] && shown="\$HOME/.local/bin"
   say ""
   say "$dir is not on your PATH, so typing 'dsm' won't find it yet."
+  # file is relative to the home folder
   case "$(basename "${SHELL:-}")" in
-    zsh)  file='~/.zshrc';       line="export PATH=\"$shown:\$PATH\"" ;;
-    bash) file='~/.bashrc'; [ "$(uname -s)" = Darwin ] && file='~/.bash_profile' # macOS Terminal opens login shells
+    zsh)  file=.zshrc;       line="export PATH=\"$shown:\$PATH\"" ;;
+    bash) file=.bashrc; [ "$(uname -s)" = Darwin ] && file=.bash_profile # macOS Terminal opens login shells
           line="export PATH=\"$shown:\$PATH\"" ;;
-    fish) file='~/.config/fish/config.fish'; line="fish_add_path $shown" ;;
-    ksh | sh | dash) file='~/.profile'; line="export PATH=\"$shown:\$PATH\"" ;;
+    fish) file=.config/fish/config.fish; line="fish_add_path $shown" ;;
+    ksh | sh | dash) file=.profile; line="export PATH=\"$shown:\$PATH\"" ;;
     *)    say "Make sure $dir is added to your PATH."; return 0 ;;
   esac
-  say "To add it for new terminals, run this (it appends one line to $file):"
+  say "To add it for new terminals, run this (it appends one line to ~/$file):"
   say ""
-  say "  echo '$line' >> $file"
+  say "  echo '$line' >> ~/$file"
   say ""
   say "Then open a new terminal."
 }
