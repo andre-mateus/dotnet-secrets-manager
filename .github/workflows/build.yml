@@ -64,3 +64,64 @@ jobs:
           name: dsm-${{ matrix.rid }}
           path: out/
           if-no-files-found: error
+
+  # Runs the install and uninstall scripts on the binary that was just built (`--from`, so nothing is downloaded):
+  # install, install again over the top (an upgrade), run it, uninstall, and check that everything is gone.
+  installers:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: macos-latest, rid: osx-arm64 }
+          - { os: windows-latest, rid: win-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dsm-${{ matrix.rid }}
+          path: out
+
+      - name: Lint the shell scripts
+        if: runner.os == 'Linux'
+        run: shellcheck scripts/install.sh scripts/uninstall.sh
+
+      - name: Install, upgrade, uninstall (Linux and macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -eu
+          chmod +x out/dsm   # artifacts lose the executable bit
+          tar -czf dsm.tar.gz -C out .
+          dir="$RUNNER_TEMP/bin"
+          sh scripts/install.sh --from dsm.tar.gz --dir "$dir"
+          "$dir/dsm" --version
+          sh scripts/install.sh --from dsm.tar.gz --dir "$dir"
+          sh scripts/uninstall.sh --dir "$dir"
+          test ! -e "$dir"
+
+      - name: Install, upgrade, uninstall (Windows PowerShell 5.1 and PowerShell 7)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path out\* -DestinationPath dsm.zip
+          foreach ($ps in 'powershell', 'pwsh') {
+            $dir = Join-Path $env:RUNNER_TEMP "bin-$ps"
+            & $ps -NoProfile -ExecutionPolicy Bypass -File scripts\install.ps1 -From dsm.zip -Dir $dir
+            if ($LASTEXITCODE) { throw "$ps install failed" }
+            & "$dir\dsm.exe" --version
+            & $ps -NoProfile -ExecutionPolicy Bypass -File scripts\install.ps1 -From dsm.zip -Dir $dir
+            if ($LASTEXITCODE) { throw "$ps upgrade failed" }
+            & $ps -NoProfile -ExecutionPolicy Bypass -File scripts\uninstall.ps1 -Dir $dir
+            if ($LASTEXITCODE) { throw "$ps uninstall failed" }
+            if (Test-Path $dir) { throw "$ps uninstall left $dir behind" }
+
+            # The README's one-liner pipes the script into iex, where -From does not exist: check that form parses and
+            # reaches the download (a version that does not exist must end in the "no build" message).
+            $env:DSM_VERSION = '0.0.0'
+            $text = & $ps -NoProfile -Command 'Get-Content scripts\install.ps1 -Raw | Invoke-Expression' 2>&1 | Out-String
+            Remove-Item Env:\DSM_VERSION
+            if ($text -notmatch 'no win-x64 build in version 0.0.0') { throw "$ps iex form: unexpected output: $text" }
+          }
